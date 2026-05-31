@@ -1,6 +1,7 @@
 // ignore_for_file: constant_identifier_names
 
 import 'package:smart_car/models/commands/absolute_barometric_pressure_command.dart';
+import 'package:smart_car/models/commands/monitor_status_command.dart';
 import 'package:smart_car/models/commands/absolute_evap_vapor_pressure_command.dart';
 import 'package:smart_car/models/commands/auxiliary_io_supported_command.dart';
 import 'package:smart_car/models/commands/emission_requirements_command.dart';
@@ -96,6 +97,7 @@ abstract class Pids {
   static const String intakeAirTempSensor = '68';
 
   // Supported pids
+  static const String monitorStatus = '01';
   static const String fuelSystemStatus = '03';
   static const String engineLoad = '04';
   static const String engineCoolant = '05';
@@ -332,12 +334,15 @@ enum PID {
   mafSensorExtended,
   engineCoolantTempExtended,
   intakeAirTempExtended,
+  monitorStatus,
   unknown,
 }
 
 extension PIDExtension on PID {
   static PID code(String value) {
     switch (value) {
+      case Pids.monitorStatus:
+        return PID.monitorStatus;
       case Pids.cylinderFuelRate:
         return PID.cylinderFuelRate;
       case Pids.oxygenSensorsPresents2B:
@@ -553,6 +558,8 @@ extension PIDExtension on PID {
 
   ObdCommand? get command {
     switch (this) {
+      case PID.monitorStatus:
+        return MonitorStatusCommand();
       case PID.atrv:
         return BatteryVoltageCommand();
       case PID.odometer:

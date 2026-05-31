@@ -1,5 +1,3 @@
-// ignore_for_file: prefer_typing_uninitialized_variables
-
 import 'dart:async';
 import 'dart:convert';
 
@@ -41,10 +39,10 @@ class OverpassApi {
       return Future.value([]);
     }
 
-    var responseJson;
+    Map<String, dynamic>? responseJson;
 
     try {
-      responseJson = jsonDecode(responseText);
+      responseJson = jsonDecode(responseText) as Map<String, dynamic>;
     } catch (exception) {
       String error = '';
       final document = XmlDocument.parse(responseText);
@@ -65,7 +63,7 @@ class OverpassApi {
 
     List<ResponseLocation> resultList = [];
 
-    for (var location in responseJson['elements']) {
+    for (var location in responseJson['elements'] as List<dynamic>) {
       final item = ResponseLocation.fromJson(location);
       if (item != null) {
         resultList.add(item);

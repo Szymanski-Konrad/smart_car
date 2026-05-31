@@ -4,7 +4,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:location/location.dart';
-import 'package:haversine_distance/haversine_distance.dart' as hav;
 
 @immutable
 abstract class LocationHelper {
@@ -25,18 +24,16 @@ abstract class LocationHelper {
 
   /// Return distance between [first] and [second] in km
   static double calculateDistanceLatLng(LatLng first, LatLng second) {
-    final start = hav.Location(first.latitude, first.longitude);
-    final end = hav.Location(second.latitude, second.longitude);
-    final distance =
-        hav.HaversineDistance().haversine(start, end, hav.Unit.METER);
-    return distance / 1000;
+    const Distance _distance = Distance();
+    return _distance(first, second) / 1000;
   }
 
-  /// Calculate distance between [previous] and [current] location
+  /// Calculate distance between [previous] and [current] location in metres
   static double calculateDistance(LocationData previous, LocationData current) {
-    final start = hav.Location(previous.latitude ?? 0, previous.longitude ?? 0);
-    final end = hav.Location(current.latitude ?? 0, current.longitude ?? 0);
-    return hav.HaversineDistance().haversine(start, end, hav.Unit.METER);
+    const Distance _distance = Distance();
+    final start = LatLng(previous.latitude ?? 0, previous.longitude ?? 0);
+    final end = LatLng(current.latitude ?? 0, current.longitude ?? 0);
+    return _distance(start, end);
   }
 
   /// Calculate altitude diff
@@ -89,7 +86,8 @@ abstract class LocationHelper {
 
     if (permission == PermissionStatus.deniedForever) {
       return Future.error(
-          'Location permissions are permanently denied, we cannot request permissions.');
+        'Location permissions are permanently denied, we cannot request permissions.',
+      );
     }
 
     serviceEnabled = await location.serviceEnabled();
@@ -104,8 +102,8 @@ abstract class LocationHelper {
   }
 
   static Map<String, dynamic> coordsToJson(LatLng latLng) => {
-        'coordinates': [latLng.longitude, latLng.latitude]
-      };
+    'coordinates': [latLng.longitude, latLng.latitude],
+  };
 }
 
 extension LocationDataExtension on LocationData {

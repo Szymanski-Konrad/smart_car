@@ -6,11 +6,7 @@ import androidx.car.app.model.*
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 
-/**
- * Secondary Android Auto screen – detailed trip statistics.
- * Opened via the "Trip Details" action button on DashboardScreen.
- * Uses ListTemplate so all rows are visible at a glance.
- */
+/** Trip & Scores screen: Distance, Average Consumption, Eco Score, Smooth Score + Start Trip. */
 class TripStatsScreen(carContext: CarContext) : Screen(carContext) {
 
     private val dataListener: () -> Unit = { invalidate() }
@@ -28,71 +24,45 @@ class TripStatsScreen(carContext: CarContext) : Screen(carContext) {
         val d = CarDataRepository
 
         val distanceRow = Row.Builder()
-            .setTitle("Trip distance")
+            .setTitle("Distance")
             .addText("${String.format("%.2f", d.tripDistance)} km")
             .build()
 
         val avgFuelRow = Row.Builder()
-            .setTitle("Average fuel consumption")
-            .addText(fmtOpt(d.avgFuelL100, "L/100 km"))
+            .setTitle("Average Consumption")
+            .addText(fmtOpt(d.avgFuelL100, "L/100"))
             .build()
 
-        val instFuelRow = Row.Builder()
-            .setTitle("Instant fuel consumption")
-            .addText(fmtOpt(d.instantFuelL100, "L/100 km"))
+        val ecoRow = Row.Builder()
+            .setTitle("Eco Score")
+            .addText(d.ecoScore?.let { String.format("%.0f", it) } ?: "—")
             .build()
 
-        val engineLoadRow = Row.Builder()
-            .setTitle("Engine load")
-            .addText(fmtOpt(d.engineLoad, "%", 0))
+        val smoothRow = Row.Builder()
+            .setTitle("Smooth Score")
+            .addText(d.smoothScore?.let { String.format("%.0f", it) } ?: "—")
             .build()
 
-        val coolantRow = Row.Builder()
-            .setTitle("Coolant temperature")
-            .addText(
-                d.coolantTemp?.let {
-                    if (it > 100) "${it}°C ⚠️" else "${it}°C"
-                } ?: "—"
-            )
+        val startTripAction = Action.Builder()
+            .setTitle("Start Trip")
+            .setOnClickListener { CarDataRepository.requestStartTrip() }
             .build()
 
-        val voltageRow = Row.Builder()
-            .setTitle("Battery voltage")
-            .addText(
-                d.voltage?.let {
-                    val s = "${String.format("%.1f", it)} V"
-                    if (it < 12.5) "$s ⚠️" else s
-                } ?: "—"
-            )
+        val pane = Pane.Builder()
+            .addRow(distanceRow)
+            .addRow(avgFuelRow)
+            .addRow(ecoRow)
+            .addRow(smoothRow)
+            .addAction(startTripAction)
             .build()
 
-        val fuelLevelRow = Row.Builder()
-            .setTitle("Fuel level")
-            .addText(
-                d.fuelLevel?.let {
-                    val s = "${it.toInt()}%"
-                    if (it < 10) "$s ⚠️" else s
-                } ?: "—"
-            )
-            .build()
-
-        val itemList = ItemList.Builder()
-            .addItem(distanceRow)
-            .addItem(avgFuelRow)
-            .addItem(instFuelRow)
-            .addItem(engineLoadRow)
-            .addItem(coolantRow)
-            .addItem(voltageRow)
-            .addItem(fuelLevelRow)
-            .build()
-
-        return ListTemplate.Builder()
-            .setTitle("Trip Details")
+        return PaneTemplate.Builder(pane)
+            .setTitle("Trip & Scores")
             .setHeaderAction(Action.BACK)
-            .setSingleList(itemList)
             .build()
     }
 
     private fun fmtOpt(value: Double?, unit: String, decimals: Int = 1): String =
         if (value == null || value < 0) "—" else "${String.format("%.${decimals}f", value)} $unit"
 }
+

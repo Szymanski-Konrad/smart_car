@@ -96,3 +96,4 @@ android/.gitignore
 lib/**/*.freezed.dart
 lib/**/*.g.dart
 lib/generated_plugin_registrant.dart
+android/app/smartcar-keystore.jks

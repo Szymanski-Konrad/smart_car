@@ -7,7 +7,9 @@ import 'package:flutter_logs/flutter_logs.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:smart_car/app/blocs/global_bloc.dart';
 import 'package:smart_car/app/navigation/navigator.dart';
-import 'package:smart_car/feautures/alert_center/alert_center.dart';
+import 'package:smart_car/app/resources/app_theme.dart';
+import 'package:smart_car/features/alert_center/alert_center.dart';
+import 'package:smart_car/utils/logger.dart';
 
 Future<void> main() async {
   runZonedGuarded<Future<void>>(
@@ -43,7 +45,7 @@ Future<void> main() async {
       runApp(_App(appKey: appKey));
     },
     ((error, stack) async {
-      print('Error occured in app!!!');
+      Logger.logToFile('Unhandled app error: $error\n$stack');
       await Sentry.captureException(error, stackTrace: stack);
     }),
   );
@@ -57,7 +59,7 @@ class _App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      theme: ThemeData.dark(),
+      theme: AppTheme.dark,
       home: FlutterBlueApp(key: appKey),
     );
   }

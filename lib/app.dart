@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -126,8 +125,10 @@ class _AppState extends State<App> {
     if (_autoConnectPending) return;
     if (!_bluetoothState.isEnabled) return;
 
-    // Already running a trip — stop loop
-    if (GlobalBlocs.liveData.isAlreadyConnected) {
+    // Already running a trip (including local mode) — stop loop
+    if (GlobalBlocs.liveData.isAlreadyConnected ||
+        GlobalBlocs.liveData.state.isLocalMode ||
+        GlobalBlocs.liveData.state.isRunning) {
       _autoConnectTimer?.cancel();
       return;
     }
@@ -149,13 +150,8 @@ class _AppState extends State<App> {
 
     _autoConnectPending = false;
 
-    // Listen for trip end to restart the auto-connect loop
-    GlobalBlocs.liveData.stream
-        .firstWhere((s) => s.isTripEnded || s.isConnnectingError)
-        .then((_) {
-          Future.delayed(const Duration(seconds: 5), _startAutoConnectLoop);
-        })
-        .ignore();
+    // Auto-connect fires once on startup and stops after the first successful
+    // connection. Subsequent connections are manual only.
   }
 
   @override
@@ -163,7 +159,6 @@ class _AppState extends State<App> {
     return BlocBuilder<SettingsCubit, SettingsState>(
       bloc: GlobalBlocs.settings,
       builder: (context, state) {
-        final cs = Theme.of(context).colorScheme;
         final tt = Theme.of(context).textTheme;
 
         final tankPercent = GlobalBlocs.settings.state.settings.tankPercent;
@@ -184,86 +179,24 @@ class _AppState extends State<App> {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
-                      _SectionHeader(title: 'Statystyki'),
-                      Card(
-                        elevation: 0,
-                        margin: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _KeyValueRow(
-                                label: 'Spalanie',
-                                value:
-                                    '${state.stats.refuelingConsumption.toStringAsFixed(1)} l/100km',
-                              ),
-                              const SizedBox(height: 8),
-                              _KeyValueRow(
-                                label: 'Zasięg',
-                                value:
-                                    '${state.stats.range.toStringAsFixed(0)} km',
-                              ),
-                              const SizedBox(height: 8),
-                              _KeyValueRow(
-                                label: 'Dystans',
-                                value:
-                                    '${state.stats.distance.toStringAsFixed(1)} km',
-                              ),
-                              const SizedBox(height: 8),
-                              _KeyValueRow(
-                                label: 'Użyte paliwo',
-                                value:
-                                    '${state.stats.fuelUsed.toStringAsFixed(2)} l',
-                              ),
-                              const SizedBox(height: 8),
-                              _KeyValueRow(
-                                label: 'Spalanie z OBD',
-                                value:
-                                    '${state.stats.avgConsumption.toStringAsFixed(2)} l/100km',
-                              ),
-                              const SizedBox(height: 14),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(999),
-                                      child: LinearProgressIndicator(
-                                        value: tankPercent,
-                                        minHeight: 10,
-                                        backgroundColor:
-                                            cs.surfaceContainerHighest,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    tankPercentLabel,
-                                    style: tt.labelLarge?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      color: cs.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                GlobalBlocs.settings.state.settings.tankDetails,
-                                style: tt.labelMedium?.copyWith(
-                                  color: cs.onSurfaceVariant,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      _SectionHeader(title: 'Paliwo'),
+                      _FuelSnapshotCard(
+                        stats: state.stats,
+                        settings: state.settings,
+                        tankPercent: tankPercent,
+                        tankPercentLabel: tankPercentLabel,
                       ),
+                      const SizedBox(height: 12),
+                      const _FuelActionsGrid(),
                       const SizedBox(height: 18),
-                      _SectionHeader(title: Strings.bluetooth),
+                      _SectionHeader(title: 'Statystyki auta'),
+                      _CarStatisticsOverview(stats: state.stats),
+                      const SizedBox(height: 18),
+                      _SectionHeader(title: Strings.obdSection),
+                      _ObdStatusCard(
+                        bluetoothEnabled: _bluetoothState.isEnabled,
+                      ),
+                      const SizedBox(height: 10),
                       Card(
                         elevation: 0,
                         margin: EdgeInsets.zero,
@@ -299,54 +232,109 @@ class _AppState extends State<App> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 18),
-                      _SectionHeader(title: Strings.obdSection),
-                      _ObdStatusCard(
-                        bluetoothEnabled: _bluetoothState.isEnabled,
-                      ),
-
                       const SizedBox(height: 10),
-                      Card(
-                        elevation: 0,
-                        margin: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: BlocBuilder<LiveDataCubit, LiveDataState>(
-                            builder: (context, liveState) {
-                              final isConnected =
-                                  GlobalBlocs.liveData.isAlreadyConnected;
+                      BlocBuilder<LiveDataCubit, LiveDataState>(
+                        builder: (context, liveState) {
+                          final isConnected =
+                              GlobalBlocs.liveData.isAlreadyConnected &&
+                              !liveState.isTripClosing;
+                          final deviceAddress = state.settings.deviceAddress;
+                          final btEnabled = _bluetoothState.isEnabled;
 
-                              return Column(
+                          // ── No device paired yet: show setup guide ───────
+                          if (btEnabled && deviceAddress == null) {
+                            return Card(
+                              elevation: 0,
+                              margin: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.secondaryContainer,
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.info_outline,
+                                          size: 20,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onSecondaryContainer,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'Brak wybranego adaptera OBD',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleSmall
+                                              ?.copyWith(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSecondaryContainer,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                                    _SetupStep(
+                                      number: 1,
+                                      text:
+                                          'Podłącz adapter OBD2 do złącza OBD w samochodzie',
+                                    ),
+                                    const SizedBox(height: 6),
+                                    _SetupStep(
+                                      number: 2,
+                                      text:
+                                          'Sparuj adapter z telefonem w Ustawieniach Bluetooth systemu',
+                                    ),
+                                    const SizedBox(height: 6),
+                                    _SetupStep(
+                                      number: 3,
+                                      text:
+                                          'W Ustawieniach aplikacji wybierz adapter z listy sparowanych urządzeń',
+                                    ),
+                                    const SizedBox(height: 14),
+                                    FilledButton.icon(
+                                      onPressed: () => Navigation.instance.push(
+                                        SharedRoutes.settings,
+                                      ),
+                                      icon: const Icon(
+                                        Icons.settings,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Przejdź do Ustawień'),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+
+                          // ── Device selected: connect / disconnect buttons ─
+                          return Card(
+                            elevation: 0,
+                            margin: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  if (_bluetoothState.isEnabled)
+                                  if (btEnabled)
                                     FilledButton(
-                                      onPressed: () async {
-                                        final address = context
-                                            .read<SettingsCubit>()
-                                            .state
-                                            .settings
-                                            .deviceAddress;
-
-                                        if (address == null) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                Strings.firstlyChooseDevice,
-                                              ),
-                                            ),
-                                          );
-                                          return;
-                                        }
-
+                                      onPressed: () {
                                         if (isConnected) {
-                                          // Connection already initiated — open live data
                                           Navigation.instance.push(
                                             SharedRoutes.liveData,
                                             arguments: LiveDataPageArguments(
@@ -355,15 +343,12 @@ class _AppState extends State<App> {
                                           );
                                           return;
                                         }
-
-                                        // Not yet connected — start OBD connection in background
                                         final settings = context
                                             .read<SettingsCubit>()
                                             .state
                                             .settings;
-
                                         GlobalBlocs.liveData.createConnection(
-                                          newAddress: address,
+                                          newAddress: settings.deviceAddress,
                                           fuelPrice: settings.fuelPrice,
                                           tankSize: settings.tankSize,
                                           localFile: settings.selectedJson,
@@ -392,37 +377,22 @@ class _AppState extends State<App> {
                                       onPressed: null,
                                       child: const Text('Bluetooth wyłączony'),
                                     ),
-                                  const SizedBox(height: 10),
-                                  if (isConnected)
+                                  if (isConnected) ...[
+                                    const SizedBox(height: 10),
                                     FilledButton.tonal(
-                                      onPressed: () async {
-                                        GlobalBlocs.liveData.closeConnection();
-                                      },
+                                      onPressed:
+                                          GlobalBlocs.liveData.closeConnection,
                                       child: const Text('Zakończ połączenie'),
                                     ),
-                                  if (!isConnected) ...[
-                                    FilledButton.tonal(
-                                      onPressed: () async {
-                                        _showLiveData(context, true);
-                                      },
-                                      child: const Text(Strings.localMode),
-                                    ),
                                   ],
-                                  const SizedBox(height: 10),
-                                  FilledButton.tonal(
-                                    onPressed: () => Navigation.instance.push(
-                                      SharedRoutes.tripSummary,
-                                    ),
-                                    child: const Text('Statystyki jazd'),
-                                  ),
                                 ],
-                              );
-                            },
-                          ),
-                        ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
                       const SizedBox(height: 18),
-                      _SectionHeader(title: Strings.fuelSection),
+                      _SectionHeader(title: 'Narzędzia'),
                       Card(
                         elevation: 0,
                         margin: EdgeInsets.zero,
@@ -432,48 +402,6 @@ class _AppState extends State<App> {
                         clipBehavior: Clip.antiAlias,
                         child: Column(
                           children: [
-                            ListTile(
-                              leading: const Icon(Icons.receipt_long),
-                              title: const Text(Strings.fuelLogs),
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: () => Navigation.instance.push(
-                                SharedRoutes.fuelLogs,
-                              ),
-                            ),
-                            const Divider(height: 1),
-                            ListTile(
-                              leading: const Icon(Icons.local_gas_station),
-                              title: const Text(Strings.fuelStations),
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: () => Navigation.instance.push(
-                                SharedRoutes.fuelStations,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      _SectionHeader(title: Strings.settings),
-                      Card(
-                        elevation: 0,
-                        margin: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          children: [
-                            if (kDebugMode) ...[
-                              ListTile(
-                                leading: const Icon(Icons.science),
-                                title: const Text('Surowe dane'),
-                                trailing: const Icon(Icons.chevron_right),
-                                onTap: () => Navigation.instance.push(
-                                  SharedRoutes.machineLearning,
-                                ),
-                              ),
-                              const Divider(height: 1),
-                            ],
                             ListTile(
                               leading: const Icon(Icons.storage),
                               title: const Text('Logi danych'),
@@ -511,26 +439,6 @@ class _AppState extends State<App> {
           ),
         );
       },
-    );
-  }
-
-  void _showLiveData(BuildContext context, bool isLocalMode) {
-    final address = isLocalMode
-        ? null
-        : context.read<SettingsCubit>().state.settings.deviceAddress;
-    final fuelPrice = context.read<SettingsCubit>().state.settings.fuelPrice;
-    final localFile = context.read<SettingsCubit>().state.settings.selectedJson;
-    final tankSize = context.read<SettingsCubit>().state.settings.tankSize;
-    GlobalBlocs.liveData.createConnection(
-      newAddress: address,
-      fuelPrice: fuelPrice,
-      tankSize: tankSize,
-      localFile: localFile,
-      isLocalMode: isLocalMode,
-    );
-    Navigation.instance.push(
-      SharedRoutes.liveData,
-      arguments: LiveDataPageArguments(isLocalMode: isLocalMode),
     );
   }
 
@@ -584,6 +492,264 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
+// ─── Fuel snapshot card ─────────────────────────────────────────────────────
+
+class _FuelSnapshotCard extends StatelessWidget {
+  const _FuelSnapshotCard({
+    required this.stats,
+    required this.settings,
+    required this.tankPercent,
+    required this.tankPercentLabel,
+  });
+  final Statistics stats;
+  final Settings settings;
+  final double tankPercent;
+  final String tankPercentLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: cs.primaryContainer,
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Tank bar row
+            Row(
+              children: [
+                Icon(
+                  Icons.local_gas_station,
+                  size: 20,
+                  color: cs.onPrimaryContainer,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Poziom paliwa',
+                  style: tt.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: cs.onPrimaryContainer,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  tankPercentLabel,
+                  style: tt.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    color: cs.onPrimaryContainer,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: tankPercent,
+                minHeight: 10,
+                backgroundColor: cs.onPrimaryContainer.withValues(alpha: 0.2),
+                color: cs.onPrimaryContainer,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              settings.tankDetails,
+              style: tt.labelMedium?.copyWith(
+                color: cs.onPrimaryContainer.withValues(alpha: 0.8),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 14),
+            // Quick stats row
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _FuelKpi(
+                  label: 'Zasięg',
+                  value: '${stats.range.toStringAsFixed(0)} km',
+                ),
+                _FuelKpi(
+                  label: 'Spalanie',
+                  value:
+                      '${stats.refuelingConsumption.toStringAsFixed(1)} l/100',
+                ),
+                _FuelKpi(
+                  label: 'Paliwo użyte',
+                  value: '${stats.fuelUsed.toStringAsFixed(1)} l',
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: cs.onPrimaryContainer,
+                foregroundColor: cs.primaryContainer,
+              ),
+              onPressed: () =>
+                  Navigation.instance.push(SharedRoutes.createFuelLog),
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('Dodaj tankowanie'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FuelKpi extends StatelessWidget {
+  const _FuelKpi({required this.label, required this.value});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: tt.titleSmall?.copyWith(
+            fontWeight: FontWeight.w900,
+            color: cs.onPrimaryContainer,
+          ),
+        ),
+        Text(
+          label,
+          style: tt.labelSmall?.copyWith(
+            color: cs.onPrimaryContainer.withValues(alpha: 0.75),
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ─── Fuel actions grid ────────────────────────────────────────────────────
+
+class _FuelActionsGrid extends StatelessWidget {
+  const _FuelActionsGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _ActionTile(
+            icon: Icons.receipt_long,
+            label: 'Historia\ntankowań',
+            onTap: () => Navigation.instance.push(SharedRoutes.fuelLogs),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _ActionTile(
+            icon: Icons.map,
+            label: 'Stacje\npaliwowe',
+            onTap: () => Navigation.instance.push(SharedRoutes.fuelStations),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Material(
+      color: cs.secondaryContainer,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 14),
+          child: Row(
+            children: [
+              Icon(icon, size: 26, color: cs.onSecondaryContainer),
+              const SizedBox(width: 12),
+              Text(
+                label,
+                style: tt.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: cs.onSecondaryContainer,
+                  height: 1.3,
+                ),
+              ),
+              const Spacer(),
+              Icon(
+                Icons.chevron_right,
+                size: 20,
+                color: cs.onSecondaryContainer.withValues(alpha: 0.6),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Car statistics overview ─────────────────────────────────────────────
+
+class _CarStatisticsOverview extends StatelessWidget {
+  const _CarStatisticsOverview({required this.stats});
+  final Statistics stats;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _KeyValueRow(
+              label: 'Dystans łącznie',
+              value: '${stats.distance.toStringAsFixed(1)} km',
+            ),
+            const SizedBox(height: 8),
+            _KeyValueRow(
+              label: 'Spalanie (OBD)',
+              value: '${stats.avgConsumption.toStringAsFixed(2)} l/100km',
+            ),
+            const SizedBox(height: 8),
+            _KeyValueRow(
+              label: 'Spalanie (tankownia)',
+              value: '${stats.refuelingConsumption.toStringAsFixed(1)} l/100km',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 // ─── OBD connection status card ────────────────────────────────────────────
 
 class _ObdStatusCard extends StatelessWidget {
@@ -598,7 +764,7 @@ class _ObdStatusCard extends StatelessWidget {
           p.isConnecting != n.isConnecting ||
           p.isRunning != n.isRunning ||
           p.isTripClosing != n.isTripClosing ||
-          p.isConnnectingError != n.isConnnectingError ||
+          p.isConnectingError != n.isConnectingError ||
           p.vin != n.vin ||
           p.tripRecord.distance != n.tripRecord.distance ||
           p.tripRecord.gpsSpeed != n.tripRecord.gpsSpeed ||
@@ -615,7 +781,7 @@ class _ObdStatusCard extends StatelessWidget {
         if (!bluetoothEnabled) {
           kind = _StatusKind.off;
           label = 'Bluetooth wyłączony';
-        } else if (s.isConnnectingError) {
+        } else if (s.isConnectingError) {
           kind = _StatusKind.error;
           label = 'Błąd połączenia';
         } else if (s.isTripClosing) {
@@ -874,6 +1040,42 @@ class _KeyValueRow extends StatelessWidget {
           style: tt.labelLarge?.copyWith(
             color: cs.onSurface,
             fontWeight: FontWeight.w900,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SetupStep extends StatelessWidget {
+  const _SetupStep({required this.number, required this.text});
+  final int number;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CircleAvatar(
+          radius: 11,
+          backgroundColor: cs.onSecondaryContainer,
+          child: Text(
+            '$number',
+            style: TextStyle(
+              fontSize: 12,
+              color: cs.secondaryContainer,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: tt.bodyMedium?.copyWith(color: cs.onSecondaryContainer),
           ),
         ),
       ],

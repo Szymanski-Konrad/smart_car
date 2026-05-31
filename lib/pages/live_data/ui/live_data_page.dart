@@ -28,14 +28,14 @@ class LiveDataPage extends StatelessWidget
 
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) return;
-        if (isLocalMode || GlobalBlocs.liveData.state.isConnnectingError) {
+        if (isLocalMode || GlobalBlocs.liveData.state.isConnectingError) {
           GlobalBlocs.liveData.closeConnection();
         }
       },
       child: BlocBuilder<LiveDataCubit, LiveDataState>(
         bloc: GlobalBlocs.liveData,
         buildWhen: (p, n) =>
-            p.isConnnectingError != n.isConnnectingError ||
+            p.isConnectingError != n.isConnectingError ||
             p.isConnecting != n.isConnecting ||
             p.isLocalMode != n.isLocalMode ||
             p.isRunning != n.isRunning ||
@@ -43,7 +43,7 @@ class LiveDataPage extends StatelessWidget
             p.localTripProgress != n.localTripProgress ||
             p.supportedPids.length != n.supportedPids.length,
         builder: (context, state) {
-          return state.isConnnectingError
+          return state.isConnectingError
               ? Scaffold(
                   appBar: AppBar(),
                   body: const Center(child: Text(Strings.cannotConnect)),
@@ -74,6 +74,7 @@ class LiveDataPage extends StatelessWidget
                         ),
                     ],
                   ),
+
                   body: SafeArea(
                     child: DefaultTabController(
                       length: 3,
@@ -82,9 +83,18 @@ class LiveDataPage extends StatelessWidget
                           const TabBar(
                             isScrollable: false,
                             tabs: [
-                              Tab(icon: Icon(Icons.dashboard)),
-                              Tab(icon: Icon(Icons.show_chart)),
-                              Tab(icon: Icon(Icons.list)),
+                              Tab(
+                                icon: Icon(Icons.dashboard, size: 22),
+                                text: 'Podsumowanie',
+                              ),
+                              Tab(
+                                icon: Icon(Icons.show_chart, size: 22),
+                                text: 'Wykresy',
+                              ),
+                              Tab(
+                                icon: Icon(Icons.list, size: 22),
+                                text: 'PIDs',
+                              ),
                             ],
                           ),
                           Expanded(

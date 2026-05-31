@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:smart_car/feautures/alert_center/alert.dart';
+import 'package:smart_car/features/alert_center/alert.dart';
 
 class PlatformDialog extends StatelessWidget {
   const PlatformDialog({required this.alert});

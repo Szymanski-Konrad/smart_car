@@ -3,6 +3,7 @@ package com.smart.smart_car.auto
 import androidx.car.app.CarAppService
 import androidx.car.app.Session
 import androidx.car.app.validation.HostValidator
+import com.smart.smart_car.R
 
 /**
  * Entry point for Android Auto.  Declared in AndroidManifest.xml.
@@ -10,9 +11,9 @@ import androidx.car.app.validation.HostValidator
 class SmartCarAutoService : CarAppService() {
 
     override fun createHostValidator(): HostValidator {
-        // During development allow all hosts so the DHU test environment works.
-        // For production you should replace this with a proper allowlist.
-        return HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
+        return HostValidator.Builder(applicationContext)
+                .addAllowedHosts(R.array.hosts_allowlist)
+                .build()
     }
 
     override fun onCreateSession(): Session = SmartCarSession()

@@ -1,10 +1,11 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:smart_car/app/resources/app_theme.dart';
 
 @immutable
 abstract class ColorPalette {
   const ColorPalette._();
 
-  static const normal = Color(0xFF406E8E);
-  static const warning = Color(0xFFEF8354);
-  static const danger = Color(0xFFDF3B57);
+  static const normal = AppTheme.primary; // icy blue
+  static const warning = AppTheme.secondary; // amber-orange
+  static const danger = AppTheme.error; // red
 }

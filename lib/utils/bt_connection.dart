@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_background/flutter_background.dart';
 import 'package:flutter_bluetooth_classic_serial/flutter_bluetooth_classic.dart';
 import 'package:smart_car/app/resources/configs.dart';
+import 'package:smart_car/utils/logger.dart';
 
 /// How long to wait for the BT connect handshake before giving up.
 const _kConnectTimeout = Duration(seconds: 8);
@@ -70,7 +71,9 @@ class BTConnection {
       await sub?.cancel();
       try {
         await _bluetooth.stopDiscovery();
-      } catch (_) {}
+      } catch (e) {
+        Logger.logToFile('stopDiscovery failed: $e');
+      }
     }
   }
 
@@ -119,8 +122,7 @@ class BTConnection {
       await _initBackgroundWorking();
       onSuccess?.call();
     } catch (e) {
-      print('Cannot connect, exception occurred');
-      print(e);
+      Logger.logToFile('Cannot connect, exception occurred: $e');
       onError?.call();
     }
   }

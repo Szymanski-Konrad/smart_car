@@ -14,7 +14,7 @@ class FuelInjectionTime extends VisibleObdCommand {
 
   @override
   void performCalculations(List<int> data) {
-    if (data.length > 2) {
+    if (data.length >= 2) {
       result = (256 * data[0] + data[1]) / 128 - 210;
       super.performCalculations(data);
     }

@@ -5,7 +5,7 @@ class AuxiliaryInputStatus extends ObdCommand {
 
   @override
   void performCalculations(List<int> data) {
-    if (data.isEmpty) {
+    if (data.isNotEmpty) {
       result = data[0];
       super.performCalculations(data);
     }

@@ -54,8 +54,8 @@ class _FuelStationsMapState extends State<FuelStationsMap> {
       mapController: mapController,
       children: [
         TileLayer(
-          urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-          subdomains: const ['a', 'b', 'c'],
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          userAgentPackageName: 'com.smart.smart_car',
         ),
         MarkerLayer(markers: widget.gasStations.map(_buildMarker).toList()),
       ],

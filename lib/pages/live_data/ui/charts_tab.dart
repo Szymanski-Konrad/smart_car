@@ -7,9 +7,7 @@ import 'package:smart_car/pages/live_data/bloc/live_data_state.dart';
 import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
 import 'package:smart_car/pages/live_data/model/speed_command.dart';
 import 'package:smart_car/pages/live_data/model/trip_record.dart';
-import 'package:smart_car/pages/live_data/ui/charts/realtime_line_chart.dart';
 import 'package:smart_car/pages/live_data/ui/charts/driving_heat_map.dart';
-import 'package:smart_car/pages/live_data/ui/charts/trip_comparison_widget.dart';
 
 /// Zakładka z wykresami w czasie rzeczywistym
 class ChartsTab extends StatefulWidget {
@@ -24,6 +22,14 @@ class _ChartsTabState extends State<ChartsTab> {
   final List<HeatMapPoint> _heatMapPoints = [];
   double? _lastSpeed;
   DateTime? _lastSpeedTime;
+  final PageController _pageController = PageController();
+  int _currentPage = 0;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,101 +41,65 @@ class _ChartsTabState extends State<ChartsTab> {
         // Pobierz komendy
         final speedCmd = _getCommand<SpeedCommand>(cubit, Pids.speed);
         final rpmCmd = _getCommand(cubit, Pids.rpm);
-        final loadCmd = _getCommand(cubit, Pids.engineLoad);
-        final throttleCmd = _getCommand(cubit, Pids.throttlePosition);
 
         // Aktualizuj mapę ciepła
         _updateHeatMap(speedCmd, rpmCmd, state);
 
         return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Sekcja: Wykresy w czasie rzeczywistym
-                _buildSectionHeader('Wykresy na żywo', Icons.show_chart),
-                const SizedBox(height: 8),
-
-                // Wykres prędkości
-                if (speedCmd != null)
-                  RealtimeLineChart(
-                    data: speedCmd.historyData,
-                    title: 'Prędkość',
-                    unit: 'km/h',
-                    color: Colors.blue,
-                    minY: 0,
-                    maxY: 180,
-                    height: 120,
-                  ),
-                const SizedBox(height: 8),
-
-                // Wykres RPM
-                if (rpmCmd != null)
-                  RealtimeLineChart(
-                    data: rpmCmd.historyData,
-                    title: 'Obroty silnika',
-                    unit: 'RPM',
-                    color: Colors.orange,
-                    minY: 0,
-                    maxY: 7000,
-                    height: 120,
-                  ),
-                const SizedBox(height: 8),
-
-                // Wykres obciążenia silnika
-                if (loadCmd != null)
-                  RealtimeLineChart(
-                    data: loadCmd.historyData,
-                    title: 'Obciążenie silnika',
-                    unit: '%',
-                    color: Colors.purple,
-                    minY: 0,
-                    maxY: 100,
-                    height: 120,
-                  ),
-                const SizedBox(height: 8),
-
-                // Wykres przepustnicy
-                if (throttleCmd != null)
-                  RealtimeLineChart(
-                    data: throttleCmd.historyData,
-                    title: 'Pozycja przepustnicy',
-                    unit: '%',
-                    color: Colors.green,
-                    minY: 0,
-                    maxY: 100,
-                    height: 120,
-                  ),
-                const SizedBox(height: 16),
-
-                // Sekcja: Mapa ciepła stylu jazdy
-                _buildSectionHeader('Styl jazdy', Icons.speed),
-                const SizedBox(height: 8),
-                DrivingHeatMap(
-                  points: _heatMapPoints,
-                  rpmMin: 600,
-                  rpmMax: 6000,
-                  accMin: -8,
-                  accMax: 8,
-                  height: 220,
+          child: Column(
+            children: [
+              // Strony
+              Expanded(
+                child: PageView(
+                  controller: _pageController,
+                  onPageChanged: (i) => setState(() => _currentPage = i),
+                  children: [
+                    // Strona 1: Mapa ciepła
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildSectionHeader('Styl jazdy', Icons.speed),
+                          const SizedBox(height: 8),
+                          DrivingHeatMap(
+                            points: _heatMapPoints,
+                            rpmMin: 600,
+                            rpmMax: 6000,
+                            accMin: -8,
+                            accMax: 8,
+                            height: 220,
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Strona 2: Statystyki bieżącej podróży
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildSectionHeader('Bieżąca podróż', Icons.route),
+                          const SizedBox(height: 8),
+                          _buildCurrentTripStats(state),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-
-                // Sekcja: Statystyki bieżącej podróży
-                _buildSectionHeader('Bieżąca podróż', Icons.route),
-                const SizedBox(height: 8),
-                _buildCurrentTripStats(state),
-                const SizedBox(height: 16),
-
-                // Sekcja: Porównanie z poprzednimi podróżami
-                _buildSectionHeader('Porównanie', Icons.compare_arrows),
-                const SizedBox(height: 8),
-                _buildTripComparison(state),
-
-                const SizedBox(height: 24),
-              ],
-            ),
+              ),
+              // Wskaźniki stron
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(
+                    2,
+                    (i) => _PageDot(active: i == _currentPage),
+                  ),
+                ),
+              ),
+            ],
           ),
         );
       },
@@ -279,59 +249,6 @@ class _ChartsTabState extends State<ChartsTab> {
     );
   }
 
-  Widget _buildTripComparison(LiveDataState state) {
-    final trip = state.tripRecord;
-
-    // Symulowane poprzednie podróże (w przyszłości pobierz z Firestore)
-    // TODO: Zastąpić rzeczywistymi danymi z historii
-    final previousTrips = <TripSummaryData>[
-      TripSummaryData(
-        date: DateTime.now().subtract(const Duration(days: 1)),
-        distance: 25.3,
-        duration: const Duration(minutes: 45),
-        avgFuelConsumption: 7.2,
-        avgSpeed: 33.7,
-      ),
-      TripSummaryData(
-        date: DateTime.now().subtract(const Duration(days: 2)),
-        distance: 18.5,
-        duration: const Duration(minutes: 32),
-        avgFuelConsumption: 6.8,
-        avgSpeed: 34.7,
-      ),
-      TripSummaryData(
-        date: DateTime.now().subtract(const Duration(days: 3)),
-        distance: 42.1,
-        duration: const Duration(hours: 1, minutes: 15),
-        avgFuelConsumption: 7.5,
-        avgSpeed: 33.7,
-      ),
-    ];
-
-    final currentTrip = TripSummaryData(
-      date: DateTime.now(),
-      distance: trip.distance,
-      duration: Duration(seconds: trip.totalTripSeconds),
-      avgFuelConsumption:
-          trip.avgFuelConsumption.isFinite && trip.avgFuelConsumption > 0
-          ? trip.avgFuelConsumption
-          : 0,
-      avgSpeed: trip.averageSpeed.isFinite ? trip.averageSpeed : 0,
-    );
-
-    return Column(
-      children: [
-        TripComparisonWidget(
-          currentTrip: currentTrip,
-          previousTrips: previousTrips,
-          height: 160,
-        ),
-        const SizedBox(height: 8),
-        FuelTrendChart(trips: [...previousTrips, currentTrip], height: 150),
-      ],
-    );
-  }
-
   String _formatDuration(Duration d) {
     final h = d.inHours;
     final m = d.inMinutes.remainder(60);
@@ -380,6 +297,26 @@ class _StatItem extends StatelessWidget {
         ),
         Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey)),
       ],
+    );
+  }
+}
+
+class _PageDot extends StatelessWidget {
+  const _PageDot({required this.active});
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      width: active ? 12 : 8,
+      height: active ? 12 : 8,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: active ? color : color.withAlpha(77),
+      ),
     );
   }
 }

@@ -1,6 +1,6 @@
 import 'package:another_flushbar/flushbar.dart';
 import 'package:flutter/material.dart';
-import 'package:smart_car/feautures/alert_center/alert.dart';
+import 'package:smart_car/features/alert_center/alert.dart';
 
 abstract class AlertCenter {
   AlertCenter._();

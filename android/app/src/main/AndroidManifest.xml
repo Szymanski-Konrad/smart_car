@@ -73,15 +73,14 @@
         <!-- Android Auto CarAppService -->
         <service
             android:name=".auto.SmartCarAutoService"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/CarAppTheme">
             <intent-filter>
                 <action android:name="androidx.car.app.CarAppService" />
-                <category android:name="androidx.car.app.category.INFO" />
+                <category android:name="androidx.car.app.category.IOT" />
             </intent-filter>
             <!-- Required: minimum Car API level the app supports -->
         </service>
-
-        <service android:name="com.pravera.flutter_foreground_task.service.ForegroundService" />
 
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

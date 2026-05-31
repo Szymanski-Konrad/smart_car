@@ -37,6 +37,16 @@ abstract class TripScoreModel with _$TripScoreModel {
     @Default(0) int leftTurns,
     @Default(0) int rightTurns,
     @Default(0) int hightGforce,
+    // Braking severity
+    @Default(0) int brakingModerate,
+    @Default(0) int brakingHard,
+    // Jerk events and speed variance
+    @Default(0) int jerkEvents,
+    @Default(0.0) double speedStdDev,
+    // Route type time bands (seconds while moving)
+    @Default(0) int urbanSeconds,
+    @Default(0) int suburbanSeconds,
+    @Default(0) int highwaySeconds,
   }) = _TripScoreModel;
 }
 
@@ -78,6 +88,13 @@ extension TripScoreModelExtension on TripScoreModel {
       tankSize: tankSize,
       tripSeconds: tripSeconds - other.tripSeconds,
       underRPMDriveTime: underRPMDriveTime - other.underRPMDriveTime,
+      brakingModerate: brakingModerate - other.brakingModerate,
+      brakingHard: brakingHard - other.brakingHard,
+      jerkEvents: jerkEvents - other.jerkEvents,
+      speedStdDev: speedStdDev, // point-in-time — not meaningful to diff
+      urbanSeconds: urbanSeconds - other.urbanSeconds,
+      suburbanSeconds: suburbanSeconds - other.suburbanSeconds,
+      highwaySeconds: highwaySeconds - other.highwaySeconds,
     );
   }
 }

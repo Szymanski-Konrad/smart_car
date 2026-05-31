@@ -15,6 +15,7 @@ import 'package:smart_car/models/settings.dart';
 import 'package:smart_car/models/statistics.dart';
 import 'package:smart_car/pages/settings/bloc/settings_state.dart';
 import 'package:smart_car/services/firestore_handler.dart';
+import 'package:smart_car/utils/logger.dart';
 import 'package:uuid/uuid.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
@@ -23,14 +24,35 @@ class SettingsCubit extends Cubit<SettingsState> {
   Timer? saveTimer;
 
   Future<void> loadSettings() async {
-    final json = await Storage.getSettingsJson();
-    if (json == null) return;
-    Settings settings = Settings.fromJson(jsonDecode(json));
+    final settingsJson = await Storage.getSettingsJson();
+    Settings settings = const Settings();
+
+    if (settingsJson != null && settingsJson.isNotEmpty) {
+      try {
+        settings = Settings.fromJson(jsonDecode(settingsJson));
+      } catch (e) {
+        Logger.logToFile(
+          'SettingsCubit.loadSettings: invalid settings JSON: $e',
+        );
+      }
+    }
+
     if (!Constants.localFiles.contains(settings.selectedJson)) {
       settings = settings.copyWith(selectedJson: Constants.localFiles.first);
     }
+
     final statsJson = await Storage.getStatisticsJson();
-    final stats = Statistics.fromJson(jsonDecode(statsJson ?? ''));
+    Statistics stats = const Statistics();
+    if (statsJson != null && statsJson.isNotEmpty) {
+      try {
+        stats = Statistics.fromJson(jsonDecode(statsJson));
+      } catch (e) {
+        Logger.logToFile(
+          'SettingsCubit.loadSettings: invalid statistics JSON: $e',
+        );
+      }
+    }
+
     emit(state.copyWith(settings: settings, stats: stats));
   }
 

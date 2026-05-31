@@ -6,7 +6,7 @@ import 'package:flutter_mailer/flutter_mailer.dart';
 import 'package:ml_algo/ml_algo.dart';
 import 'package:ml_dataframe/ml_dataframe.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:smart_car/feautures/trip_score/trip_dataset_model.dart';
+import 'package:smart_car/features/trip_score/trip_dataset_model.dart';
 import 'package:smart_car/pages/machine_learning/bloc/dataset_state.dart';
 import 'package:smart_car/services/firestore_handler.dart';
 

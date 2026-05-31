@@ -1,4 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:smart_car/app/blocs/global_bloc.dart';
+import 'package:smart_car/app/navigation/navigation.dart';
+import 'package:smart_car/app/navigation/routes.dart';
+import 'package:smart_car/models/settings.dart';
+import 'package:smart_car/pages/live_data/ui/live_data_page.dart';
+import 'package:smart_car/pages/settings/bloc/settings_cubit.dart';
 import 'package:smart_car/services/trip_storage.dart';
 
 class SavedTripsPage extends StatefulWidget {
@@ -184,6 +191,7 @@ class _SavedTripsPageState extends State<SavedTripsPage> {
   }
 
   Widget _buildTripsList() {
+    final settings = context.read<SettingsCubit>().state.settings;
     return Column(
       children: [
         if (_stats != null) _buildStatsHeader(),
@@ -195,6 +203,7 @@ class _SavedTripsPageState extends State<SavedTripsPage> {
               itemCount: _trips.length,
               itemBuilder: (context, index) => _TripCard(
                 trip: _trips[index],
+                settings: settings,
                 onDelete: () => _deleteTrip(_trips[index]),
                 onTap: () => _showTripDetails(_trips[index]),
               ),
@@ -286,11 +295,13 @@ class _StatItem extends StatelessWidget {
 class _TripCard extends StatelessWidget {
   const _TripCard({
     required this.trip,
+    required this.settings,
     required this.onDelete,
     required this.onTap,
   });
 
   final SavedTripInfo trip;
+  final Settings settings;
   final VoidCallback onDelete;
   final VoidCallback onTap;
 
@@ -364,6 +375,20 @@ class _TripCard extends StatelessWidget {
                     tooltip: 'Zapisanych punktów',
                   ),
                 ],
+              ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.tonal(
+                  onPressed: () {
+                    GlobalBlocs.liveData.replayFromPath(trip.path, settings);
+                    Navigation.instance.push(
+                      SharedRoutes.liveData,
+                      arguments: LiveDataPageArguments(isLocalMode: true),
+                    );
+                  },
+                  child: const Text('▷ Odtwórz'),
+                ),
               ),
             ],
           ),

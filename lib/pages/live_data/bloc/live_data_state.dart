@@ -6,7 +6,8 @@ import 'package:smart_car/app/blocs/global_bloc.dart';
 import 'package:smart_car/app/resources/constants.dart';
 import 'package:smart_car/app/resources/pids.dart';
 import 'package:smart_car/app/resources/strings.dart';
-import 'package:smart_car/feautures/trip_score/trip_dataset_model.dart';
+import 'package:smart_car/features/trip_analysis/driving_style_scorer.dart';
+import 'package:smart_car/features/trip_score/trip_dataset_model.dart';
 import 'package:smart_car/models/trip_score_model.dart';
 import 'package:smart_car/pages/live_data/model/commands/pids_checker.dart';
 import 'package:smart_car/pages/live_data/model/fuel_system_status_command.dart';
@@ -67,6 +68,7 @@ abstract class LiveDataState with _$LiveDataState {
     @Default(0) double smoothScore,
     double? previousEcoScore,
     double? previousSmoothScore,
+    DrivingStyleScore? drivingStyleScore,
     @Default([]) List<double> acceleration,
     String? vin,
     required DatasetsDocument datasets,
@@ -87,7 +89,7 @@ abstract class LiveDataState with _$LiveDataState {
     @Default(false) bool isRunning,
     @Default(true) bool isConnecting,
     @Default(false) bool isDisconnecting,
-    @Default(false) bool isConnnectingError,
+    @Default(false) bool isConnectingError,
     @Default(false) bool isTripEnded,
     @Default(false) bool isTripClosing,
     @Default(false) bool alreadyAskedForFueling,
@@ -181,6 +183,13 @@ extension LiveDataStateExtension on LiveDataState {
       accelerations: acceleration,
       cumulativeAltitude: tripAltitudeCumulation,
       starts: tripRecord.starts,
+      brakingModerate: tripRecord.brakingModerate,
+      brakingHard: tripRecord.brakingHard,
+      jerkEvents: tripRecord.jerkEvents,
+      speedStdDev: tripRecord.speedStdDev,
+      urbanSeconds: tripRecord.urbanSeconds,
+      suburbanSeconds: tripRecord.suburbanSeconds,
+      highwaySeconds: tripRecord.highwaySeconds,
     );
   }
 
@@ -248,6 +257,9 @@ extension LiveDataStateExtension on LiveDataState {
         return copyWith(pidsChecker: pidsChecker.fifthPidsSupported);
       case Pids.pidsList6:
         return copyWith(pidsChecker: pidsChecker.sixthPidsSupported);
+      // C0 range (C1-E0) has no tracked checker state; ignore gracefully
+      case Pids.pidsList7:
+        return this;
       default:
         throw ArgumentError('Value is not supported: $value');
     }
@@ -268,6 +280,9 @@ extension LiveDataStateExtension on LiveDataState {
         return copyWith(pidsChecker: pidsChecker.fifthPidsReaded);
       case Pids.pidsList6:
         return copyWith(pidsChecker: pidsChecker.sixthPidsReaded);
+      // C0 range (C1-E0) has no tracked checker state; ignore gracefully
+      case Pids.pidsList7:
+        return this;
       default:
         throw ArgumentError('Value is not supported: $value');
     }

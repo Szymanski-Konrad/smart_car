@@ -55,7 +55,7 @@ class AllPidsTab extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: ListTile(
-                        dense: true,
+                        dense: false,
                         title: Text(
                           '$fullPid  •  $description',
                           maxLines: 2,
@@ -66,7 +66,7 @@ class AllPidsTab extends StatelessWidget {
                             : Text(reactionTime),
                         trailing: Text(
                           valueText,
-                          style: Theme.of(context).textTheme.titleMedium
+                          style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                       ),

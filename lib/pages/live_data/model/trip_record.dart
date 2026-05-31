@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:smart_car/app/blocs/global_bloc.dart';
 import 'package:smart_car/app/resources/constants.dart';
@@ -63,6 +65,22 @@ abstract class TripRecord with _$TripRecord {
     @Default(0) int starts,
     // Rapid accelerations and decelariations in short time
     @Default(0) int accDecc,
+
+    // Braking severity (classified within rapidBreakings events)
+    @Default(0) int brakingModerate, // -15 to -9 km/h/s
+    @Default(0) int brakingHard, // < -15 km/h/s
+    // Jerk events: G-force spike > 0.3 g between 1-second samples
+    @Default(0) int jerkEvents,
+
+    // Speed variance — Welford online algorithm (samples while moving)
+    @Default(0) int speedSampleCount,
+    @Default(0.0) double speedMean,
+    @Default(0.0) double speedM2,
+
+    // Route type time bands (seconds while moving)
+    @Default(0) int urbanSeconds, // speed < 40 km/h
+    @Default(0) int suburbanSeconds, // 40–80 km/h
+    @Default(0) int highwaySeconds, // > 80 km/h
   }) = _TripRecord;
 }
 
@@ -177,16 +195,48 @@ extension TripRecordExtension on TripRecord {
           ? accDecc + 1
           : accDecc;
       lastTime[TripDataType.rapidBraking] = DateTime.now().secondsSinceEpoch;
+      final isHardBrake = acceleration < -15;
       return copyWith(
         rapidBreakings: rapidBreakings + 1,
         lastBreakingTime: secondsSinceEpoch,
         updateTime: lastTime,
         accDecc: _accDecc,
+        brakingHard: isHardBrake ? brakingHard + 1 : brakingHard,
+        brakingModerate: isHardBrake ? brakingModerate : brakingModerate + 1,
       );
     }
 
     return this;
   }
+
+  /// Computed speed standard deviation from Welford accumulator.
+  double get speedStdDev {
+    if (speedSampleCount < 2) return 0.0;
+    final variance = speedM2 / speedSampleCount;
+    return variance > 0 ? math.sqrt(variance) : 0.0;
+  }
+
+  /// Updates Welford speed variance and route-type time band for one second tick.
+  TripRecord updateSpeedSample(int speed) {
+    if (speed <= 0) return this;
+    final n = speedSampleCount + 1;
+    final delta = speed - speedMean;
+    final newMean = speedMean + delta / n;
+    final delta2 = speed - newMean;
+    return copyWith(
+      speedSampleCount: n,
+      speedMean: newMean,
+      speedM2: speedM2 + delta * delta2,
+      urbanSeconds: speed < 40 ? urbanSeconds + 1 : urbanSeconds,
+      suburbanSeconds: speed >= 40 && speed <= 80
+          ? suburbanSeconds + 1
+          : suburbanSeconds,
+      highwaySeconds: speed > 80 ? highwaySeconds + 1 : highwaySeconds,
+    );
+  }
+
+  /// Registers a jerk event (sudden G-force change detected externally).
+  TripRecord registerJerkEvent() => copyWith(jerkEvents: jerkEvents + 1);
 
   List<FuelTileData> get fuelUsedSection => [
     usedFuelDetails,
