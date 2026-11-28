@@ -1,4 +1,4 @@
-package com.smart.smart_car
+package com.smart.smart_car_old
 
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
+import com.smart.smart_car_old.auto.ObdAutoService
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -44,11 +45,9 @@ class BluetoothAutoStartReceiver : BroadcastReceiver() {
                     BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR
                 )
                 if (state == BluetoothAdapter.STATE_ON) {
-                    Log.d(TAG, "Bluetooth turned ON")
-                    // Only launch when a saved OBD address exists
-                    if (getSavedDeviceAddress(context) != null) {
-                        launchApp(context)
-                    }
+                    // Turning Bluetooth on alone does not mean the user is driving.
+                    // The activity-recognition trigger will start the recorder.
+                    Log.d(TAG, "Bluetooth turned ON — waiting for driving detection")
                 }
             }
 
@@ -69,19 +68,11 @@ class BluetoothAutoStartReceiver : BroadcastReceiver() {
                 Log.d(TAG, "ACL_CONNECTED: $connectedAddress (saved OBD: $savedAddress)")
 
                 if (connectedAddress.equals(savedAddress, ignoreCase = true)) {
-                    Log.i(TAG, "OBD adapter connected directly — launching app")
-                    launchApp(context)
+                    Log.i(TAG, "OBD adapter connected directly — starting native recorder")
+                    ObdAutoService.start(context, "bluetooth_acl")
                 }
             }
         }
-    }
-
-    private fun launchApp(context: Context) {
-        val launchIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra(EXTRA_AUTO_CONNECT, true)
-        }
-        context.startActivity(launchIntent)
     }
 
     private fun getSavedDeviceAddress(context: Context): String? {

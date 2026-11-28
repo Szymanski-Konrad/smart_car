@@ -1,4 +1,4 @@
-package com.smart.smart_car.auto
+package com.smart.smart_car_old.auto
 
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
@@ -6,7 +6,7 @@ import androidx.car.app.model.*
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import android.content.Intent
-import com.smart.smart_car.MainActivity
+import com.smart.smart_car_old.MainActivity
 
 /**
  * Root screen of the Android Auto UI.

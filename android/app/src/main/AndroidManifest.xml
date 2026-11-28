@@ -1,15 +1,24 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.smart.smart_car">
+    package="com.smart.smart_car_old">
 
     <uses-permission android:name="android.permission.INTERNET"/>
 
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <!-- Android 12+ "Nearby devices" permissions required by flutter_bluetooth_classic_serial.
+         neverForLocation because location is requested separately by the app. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>
@@ -25,7 +34,7 @@
     </queries>
 
     <application
-        android:label="Smart car"
+        android:label="smart_car_old"
         android:icon="@mipmap/ic_launcher">
 
         <!-- Android Auto app descriptor (must be on <application>, not <service>) -->
@@ -69,6 +78,17 @@
                 <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
             </intent-filter>
         </receiver>
+
+        <!-- Activity-recognition trigger for the always-on OBD recorder -->
+        <receiver
+            android:name=".auto.DrivingDetectionReceiver"
+            android:exported="false" />
+
+        <!-- Always-on OBD recorder (owns the SPP socket) -->
+        <service
+            android:name=".auto.ObdAutoService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice|location" />
 
         <!-- Android Auto CarAppService -->
         <service

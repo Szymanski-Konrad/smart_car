@@ -1,4 +1,4 @@
-package com.smart.smart_car.auto
+package com.smart.smart_car_old.auto
 
 import android.content.Intent
 import androidx.car.app.Screen
