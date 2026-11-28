@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
 
 /// PID 0x5F - Emission requirements to which vehicle is designed
 /// 1 byte enum value

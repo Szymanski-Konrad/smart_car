@@ -1,4 +1,4 @@
-import 'package:smart_car/models/commands/mode22/mode22_scan_result.dart';
+import 'package:smart_car_old/models/commands/mode22/mode22_scan_result.dart';
 
 /// Abstract definition of a Mode 22 manufacturer-specific PID.
 ///

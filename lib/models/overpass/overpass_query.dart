@@ -1,5 +1,5 @@
 import 'package:latlong2/latlong.dart';
-import 'package:smart_car/utils/strings_extension.dart';
+import 'package:smart_car_old/utils/strings_extension.dart';
 
 class OverpassQuery {
   final String output;

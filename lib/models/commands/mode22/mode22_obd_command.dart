@@ -1,4 +1,4 @@
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
 
 /// Base class for SAE J2190 Mode 22 (manufacturer-specific) commands.
 ///

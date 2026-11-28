@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:smart_car/models/gas_stations/gas_station.dart';
-import 'package:smart_car/utils/double_extension.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/utils/double_extension.dart';
 
 part 'fuel_log.freezed.dart';
 part 'fuel_log.g.dart';

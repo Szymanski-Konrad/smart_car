@@ -1,4 +1,4 @@
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
 
 /// PID 0x53 - Absolute Evap system vapor pressure
 /// 2 bytes: ((256 * A) + B) / 200 kPa (absolute, range 0–327.675 kPa)

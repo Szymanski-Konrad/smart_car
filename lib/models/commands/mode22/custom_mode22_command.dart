@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/models/commands/mode22/mode22_obd_command.dart';
+import 'package:smart_car_old/models/commands/mode22/mode22_obd_command.dart';
 
 /// Generic Mode 22 command for user-configured manufacturer PIDs.
 ///

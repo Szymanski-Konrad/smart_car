@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
 
 class FuelPressureCommand extends VisibleObdCommand {
   FuelPressureCommand() : super('010A', min: 0, max: 765, prio: 1);

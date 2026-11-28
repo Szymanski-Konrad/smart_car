@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/models/commands/mode22/mode22_obd_command.dart';
+import 'package:smart_car_old/models/commands/mode22/mode22_obd_command.dart';
 
 /// Known Mode 22 PID presets for common OEM platforms.
 ///

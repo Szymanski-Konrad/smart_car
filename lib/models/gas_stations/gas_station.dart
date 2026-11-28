@@ -2,10 +2,10 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:smart_car/app/resources/strings.dart';
-import 'package:smart_car/models/gas_stations/fuel_info.dart';
-import 'package:smart_car/models/overpass/overpass_query.dart';
-import 'package:smart_car/utils/location_helper.dart';
+import 'package:smart_car_old/app/resources/strings.dart';
+import 'package:smart_car_old/models/gas_stations/fuel_info.dart';
+import 'package:smart_car_old/models/overpass/overpass_query.dart';
+import 'package:smart_car_old/utils/location_helper.dart';
 
 part 'gas_station.freezed.dart';
 part 'gas_station.g.dart';

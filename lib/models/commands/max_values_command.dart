@@ -1,4 +1,4 @@
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
 
 /// PID 0x4F - Maximum value for lambda, O2 voltage, O2 current, MAP
 /// 4 bytes:

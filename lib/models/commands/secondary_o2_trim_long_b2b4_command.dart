@@ -1,4 +1,4 @@
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
 
 /// PID 0x58 - Long term secondary O2 sensor trim, Bank 2 & Bank 4
 /// 2 bytes: A = Bank 2 trim, B = Bank 4 trim

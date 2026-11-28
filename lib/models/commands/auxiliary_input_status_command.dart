@@ -1,4 +1,4 @@
-import 'package:smart_car/pages/live_data/model/abstract_commands/obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/obd_command.dart';
 
 class AuxiliaryInputStatus extends ObdCommand {
   AuxiliaryInputStatus() : super('011E', prio: 1000);

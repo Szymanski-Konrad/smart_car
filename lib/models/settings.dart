@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:smart_car/app/resources/constants.dart';
-import 'package:smart_car/app/resources/strings.dart';
+import 'package:smart_car_old/app/resources/constants.dart';
+import 'package:smart_car_old/app/resources/strings.dart';
+import 'package:smart_car_old/utils/obd_line_ending.dart';
 
 part 'settings.freezed.dart';
 part 'settings.g.dart';
@@ -48,7 +49,7 @@ extension FuelTypeExtension on FuelType {
 
 @freezed
 abstract class Settings with _$Settings {
-  factory Settings({
+  const factory Settings({
     @Default(0) int engineCapacity,
     @Default(0) int horsepower,
     @Default(0.0) double tankSize,
@@ -59,6 +60,7 @@ abstract class Settings with _$Settings {
     String? deviceName,
     String? vin,
     double? leftFuel, // Left fuel in percents
+    @Default(ObdLineEnding.crLf) ObdLineEnding obdLineEnding,
   }) = _Settings;
 
   factory Settings.fromJson(Map<String, dynamic> json) =>

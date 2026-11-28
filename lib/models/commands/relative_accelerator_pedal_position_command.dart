@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/percent_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/percent_obd_command.dart';
 
 /// PID 0x5A - Relative accelerator pedal position
 /// Formula: (100 / 255) * A

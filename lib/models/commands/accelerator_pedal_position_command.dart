@@ -1,4 +1,4 @@
-import 'package:smart_car/pages/live_data/model/abstract_commands/percent_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/percent_obd_command.dart';
 
 class AcceleratorPedalPositionDCommand extends PercentObdCommand {
   AcceleratorPedalPositionDCommand() : super('0149', prio: 1);

@@ -1,4 +1,4 @@
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
 
 /// PID 0x54 - Evap system vapor pressure (signed)
 /// 2 bytes: signed two's complement 16-bit / 4000 kPa
