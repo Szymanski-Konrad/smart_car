@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:smart_car/models/trip_score_model.dart';
+import 'package:smart_car_old/models/trip_score_model.dart';
 import 'package:uuid/uuid.dart';
 
 part 'trip_dataset_model.freezed.dart';

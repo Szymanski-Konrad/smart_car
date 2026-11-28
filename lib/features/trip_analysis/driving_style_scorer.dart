@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:smart_car/features/trip_analysis/route_classifier.dart';
-import 'package:smart_car/models/trip_score_model.dart';
+import 'package:smart_car_old/features/trip_analysis/route_classifier.dart';
+import 'package:smart_car_old/models/trip_score_model.dart';
 
 part 'driving_style_scorer.freezed.dart';
 part 'driving_style_scorer.g.dart';

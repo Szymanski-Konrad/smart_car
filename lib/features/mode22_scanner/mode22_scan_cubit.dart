@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:smart_car/features/mode22_scanner/mode22_scan_state.dart';
-import 'package:smart_car/models/commands/mode22/mode22_scan_result.dart';
+import 'package:smart_car_old/features/mode22_scanner/mode22_scan_state.dart';
+import 'package:smart_car_old/models/commands/mode22/mode22_scan_result.dart';
 
 /// Orchestrates a Mode 22 scan session.
 ///

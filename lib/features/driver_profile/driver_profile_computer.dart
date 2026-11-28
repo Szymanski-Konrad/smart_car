@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:smart_car/features/driver_profile/driver_profile.dart';
-import 'package:smart_car/models/trip_summary/trip_summary.dart';
+import 'package:smart_car_old/features/driver_profile/driver_profile.dart';
+import 'package:smart_car_old/models/trip_summary/trip_summary.dart';
 
 /// Computes a [DriverProfile] from the full trip history for a VIN.
 /// Recomputed from scratch after every trip (batch, not online).

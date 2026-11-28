@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:smart_car/features/trip_analysis/driving_style_scorer.dart';
+import 'package:smart_car_old/features/trip_analysis/driving_style_scorer.dart';
 
 part 'trip_analysis.freezed.dart';
 part 'trip_analysis.g.dart';
