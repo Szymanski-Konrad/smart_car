@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/app/resources/app_theme.dart';
+import 'package:smart_car_old/app/resources/app_theme.dart';
 
 @immutable
 abstract class ColorPalette {

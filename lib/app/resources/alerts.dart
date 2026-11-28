@@ -1,6 +1,6 @@
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/resources/constants.dart';
-import 'package:smart_car/features/alert_center/alert.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/resources/constants.dart';
+import 'package:smart_car_old/features/alert_center/alert.dart';
 
 abstract class Alerts {
   const Alerts._();

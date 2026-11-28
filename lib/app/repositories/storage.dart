@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_car/models/settings.dart';
+import 'package:smart_car_old/models/settings.dart';
 
 const kSettings = 'settings';
 const kStats = 'statistics';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/app/navigation/router.dart';
-import 'package:smart_car/app/navigation/routes.dart';
+import 'package:smart_car_old/app/navigation/router.dart';
+import 'package:smart_car_old/app/navigation/routes.dart';
 
 import 'navigation.dart';
 

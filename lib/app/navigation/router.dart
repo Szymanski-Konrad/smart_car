@@ -2,19 +2,19 @@ import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:smart_car/app/navigation/routes.dart';
-import 'package:smart_car/app.dart';
-import 'package:smart_car/pages/create_fuel_log/ui/create_fuel_log_page.dart';
-import 'package:smart_car/pages/device_search/ui/bonded_devices_page.dart';
-import 'package:smart_car/pages/fuel_logs/ui/fuel_logs_page.dart';
-import 'package:smart_car/pages/fuel_stations/ui/fuel_stations_page.dart';
-import 'package:smart_car/pages/live_data/ui/live_data_page.dart';
-import 'package:smart_car/pages/live_data/ui/all_pids_page.dart';
-import 'package:smart_car/pages/settings/ui/settings_page.dart';
-import 'package:smart_car/pages/station_details/ui/station_details_page.dart';
-import 'package:smart_car/pages/data_logs/ui/data_logs_page.dart';
-import 'package:smart_car/pages/driver_profile/ui/driver_profile_page.dart';
-import 'package:smart_car/pages/saved_trips/ui/saved_trips_page.dart';
+import 'package:smart_car_old/app/navigation/routes.dart';
+import 'package:smart_car_old/app.dart';
+import 'package:smart_car_old/pages/create_fuel_log/ui/create_fuel_log_page.dart';
+import 'package:smart_car_old/pages/device_search/ui/bonded_devices_page.dart';
+import 'package:smart_car_old/pages/fuel_logs/ui/fuel_logs_page.dart';
+import 'package:smart_car_old/pages/fuel_stations/ui/fuel_stations_page.dart';
+import 'package:smart_car_old/pages/live_data/ui/live_data_page.dart';
+import 'package:smart_car_old/pages/live_data/ui/all_pids_page.dart';
+import 'package:smart_car_old/pages/settings/ui/settings_page.dart';
+import 'package:smart_car_old/pages/station_details/ui/station_details_page.dart';
+import 'package:smart_car_old/pages/data_logs/ui/data_logs_page.dart';
+import 'package:smart_car_old/pages/driver_profile/ui/driver_profile_page.dart';
+import 'package:smart_car_old/pages/saved_trips/ui/saved_trips_page.dart';
 
 abstract class AppRouter {
   const AppRouter._();
