@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:smart_car/models/gas_stations/gas_station.dart';
-import 'package:smart_car/models/overpass/overpass_query.dart';
-import 'package:smart_car/services/firestore_handler.dart';
-import 'package:smart_car/utils/logger.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/models/overpass/overpass_query.dart';
+import 'package:smart_car_old/services/local_data_store.dart';
+import 'package:smart_car_old/utils/logger.dart';
 import 'package:xml/xml.dart';
 import 'package:http/http.dart';
 
@@ -122,7 +122,7 @@ class OverpassApi {
   ) async {
     final gasStations = <GasStation>[];
     final ids = locations.map((e) => e.id.toString()).toList();
-    final remoteStations = await FirestoreHandler.getAllStations(ids);
+    final remoteStations = await LocalDataStore.getAllStations(ids);
     if (remoteStations.length == locations.length) {
       return remoteStations;
     }

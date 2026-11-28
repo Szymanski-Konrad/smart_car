@@ -4,8 +4,12 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_background/flutter_background.dart';
 import 'package:flutter_bluetooth_classic_serial/flutter_bluetooth_classic.dart';
-import 'package:smart_car/app/resources/configs.dart';
-import 'package:smart_car/utils/logger.dart';
+import 'package:smart_car_old/app/resources/configs.dart';
+import 'package:smart_car_old/services/bluetooth_debug_logger.dart';
+import 'package:smart_car_old/services/raw_obd_capture.dart';
+import 'package:smart_car_old/utils/bluetooth_permissions.dart';
+import 'package:smart_car_old/utils/logger.dart';
+import 'package:smart_car_old/utils/obd_line_ending.dart';
 
 /// How long to wait for the BT connect handshake before giving up.
 const _kConnectTimeout = Duration(seconds: 8);
@@ -21,6 +25,7 @@ class BTConnection {
     return _instance;
   }
 
+  final BluetoothDebugLogger _log = BluetoothDebugLogger.instance;
   final FlutterBluetoothClassic _bluetooth = FlutterBluetoothClassic();
   StreamSubscription<BluetoothData>? _dataSubscription;
 
@@ -29,11 +34,17 @@ class BTConnection {
   Future<bool> isDevicePaired(String address) async {
     try {
       final paired = await _bluetooth.getPairedDevices();
-      return paired.any(
+      final found = paired.any(
         (d) => d.address.toLowerCase() == address.toLowerCase(),
       );
-    } catch (_) {
+      _log.info(
+        'Sprawdzanie listy sparowanych urządzeń: $address -> '
+        '${found ? 'znaleziono' : 'NIE znaleziono'} (${paired.length} urządzeń)',
+      );
+      return found;
+    } catch (e) {
       // If we can't read the list, allow the connect attempt to proceed.
+      _log.error('Nie udało się odczytać listy sparowanych urządzeń: $e');
       return true;
     }
   }
@@ -50,22 +61,30 @@ class BTConnection {
     final completer = Completer<bool>();
 
     try {
+      _log.info('Rozpoczynam skanowanie Bluetooth w poszukiwaniu $address');
       await _bluetooth.startDiscovery();
 
       sub = _bluetooth.onDeviceDiscovered.listen((device) {
         if (device.address.toLowerCase() == target && !completer.isCompleted) {
+          _log.info(
+            'Znaleziono urządzenie w zasięgu: ${device.name} (${device.address})',
+          );
           completer.complete(true);
         }
       });
 
       // Resolve false after timeout
       Future.delayed(_kDiscoveryTimeout, () {
-        if (!completer.isCompleted) completer.complete(false);
+        if (!completer.isCompleted) {
+          _log.error('Skanowanie zakończone: urządzenie $address nie znalezione');
+          completer.complete(false);
+        }
       });
 
       return await completer.future;
-    } catch (_) {
+    } catch (e) {
       // Discovery API not available – let connect attempt proceed
+      _log.error('Błąd skanowania Bluetooth: $e');
       return true;
     } finally {
       await sub?.cancel();
@@ -73,6 +92,7 @@ class BTConnection {
         await _bluetooth.stopDiscovery();
       } catch (e) {
         Logger.logToFile('stopDiscovery failed: $e');
+        _log.error('Nie udało się zatrzymać skanowania: $e');
       }
     }
   }
@@ -84,14 +104,26 @@ class BTConnection {
     Function(Uint8List)? onData,
   }) async {
     if (address == null || address.isEmpty) {
+      _log.connectionFailed('brak adresu urządzenia');
       onError?.call();
       return;
     }
 
+    _log.connectionAttempt(address);
+
     try {
+      // Request runtime permissions before any Bluetooth API call – the plugin
+      // rejects the first call with PERMISSION_DENIED while its dialog is shown.
+      if (!await BluetoothPermissions.ensureGranted()) {
+        _log.connectionFailed('brak uprawnień Bluetooth');
+        onError?.call();
+        return;
+      }
+
       // Pair-list check: fast path to detect unpaired / forgotten devices
       final paired = await isDevicePaired(address);
       if (!paired) {
+        _log.connectionFailed('urządzenie nie jest sparowane ($address)');
         onError?.call();
         return;
       }
@@ -103,17 +135,25 @@ class BTConnection {
           .timeout(_kConnectTimeout, onTimeout: () => false);
 
       if (!connected) {
+        _log.connectionFailed('brak odpowiedzi urządzenia ($address)');
         onError?.call();
         return;
       }
 
+      _log.connectionSuccess(address);
+
       _dataSubscription?.cancel();
       _dataSubscription = _bluetooth.onDataReceived.listen(
         (data) {
-          onData?.call(Uint8List.fromList(data.data));
+          // Zapisujemy dosłowny chunk z adaptera — bez składania ramek.
+          RawObdCapture.instance.logRx(String.fromCharCodes(data.data));
+          final bytes = Uint8List.fromList(data.data);
+          _log.dataReceived(_formatReceivedData(bytes));
+          onData?.call(bytes);
         },
-        onError: (_) {
+        onError: (e) {
           // BT stream dropped mid-session — treat the same as a connection error
+          _log.error('Strumień danych Bluetooth zakończył się błędem: $e');
           onError?.call();
         },
         cancelOnError: true,
@@ -123,17 +163,23 @@ class BTConnection {
       onSuccess?.call();
     } catch (e) {
       Logger.logToFile('Cannot connect, exception occurred: $e');
+      _log.connectionFailed('wyjątek: $e');
       onError?.call();
     }
   }
 
   Future<void> sendCommand(String command, {Function(String)? onError}) async {
-    if (command.isNotEmpty) {
-      try {
-        await _bluetooth.sendString('$command\r\n');
-      } catch (e) {
-        onError?.call(e.toString());
-      }
+    if (command.isEmpty) return;
+
+    _log.commandSent(command);
+    final String payload =
+        '$command${ObdLineEndingSettings.current.value}';
+    RawObdCapture.instance.logTx(payload);
+    try {
+      await _bluetooth.sendString(payload);
+    } catch (e) {
+      _log.error('Błąd wysyłania komendy "$command": $e');
+      onError?.call(e.toString());
     }
   }
 
@@ -143,7 +189,9 @@ class BTConnection {
     }
 
     await _dataSubscription?.cancel();
+    _dataSubscription = null;
     await _bluetooth.disconnect();
+    _log.disconnected();
   }
 
   Future<void> _initBackgroundWorking() async {
@@ -152,6 +200,22 @@ class BTConnection {
     );
     if (hasPermissions) {
       await FlutterBackground.enableBackgroundExecution();
+      _log.info('Praca w tle włączona');
+    } else {
+      _log.info('Brak uprawnień do pracy w tle', source: 'APP');
     }
+  }
+
+  /// Formatuje surowe dane z Bluetooth do postaci czytelnej w logu.
+  String _formatReceivedData(Uint8List data) {
+    final ascii = String.fromCharCodes(data)
+        .split('')
+        .map((char) {
+          final code = char.codeUnitAt(0);
+          return code >= 32 && code <= 126 ? char : '.';
+        })
+        .join();
+    final hex = data.map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ');
+    return '$ascii  [HEX: $hex]';
   }
 }

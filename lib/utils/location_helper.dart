@@ -18,7 +18,6 @@ abstract class LocationHelper {
     final currentLocation = await location.getLocation();
     final latitude = currentLocation.latitude;
     final longitude = currentLocation.longitude;
-    if (latitude == null || longitude == null) return null;
     return LatLng(latitude, longitude);
   }
 
@@ -31,8 +30,8 @@ abstract class LocationHelper {
   /// Calculate distance between [previous] and [current] location in metres
   static double calculateDistance(LocationData previous, LocationData current) {
     const Distance _distance = Distance();
-    final start = LatLng(previous.latitude ?? 0, previous.longitude ?? 0);
-    final end = LatLng(current.latitude ?? 0, current.longitude ?? 0);
+    final start = LatLng(previous.latitude, previous.longitude);
+    final end = LatLng(current.latitude, current.longitude);
     return _distance(start, end);
   }
 
@@ -107,5 +106,5 @@ abstract class LocationHelper {
 }
 
 extension LocationDataExtension on LocationData {
-  LatLng get toLatLng => LatLng(latitude ?? 0, longitude ?? 0);
+  LatLng get toLatLng => LatLng(latitude, longitude);
 }

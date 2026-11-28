@@ -36,17 +36,17 @@ class AndroidAutoService {
     if (!Platform.isAndroid) return;
     try {
       await _channel.invokeMethod<void>('updateCarData', {
-        if (speed != null) 'speed': speed,
-        if (rpm != null) 'rpm': rpm,
-        if (coolantTemp != null) 'coolantTemp': coolantTemp,
-        if (fuelLevel != null) 'fuelLevel': fuelLevel,
-        if (engineLoad != null) 'engineLoad': engineLoad,
-        if (instFuel != null) 'instFuel': instFuel,
-        if (avgFuel != null) 'avgFuel': avgFuel,
-        if (voltage != null) 'voltage': voltage,
-        if (tripDistance != null) 'tripDistance': tripDistance,
-        if (isConnected != null) 'isConnected': isConnected,
-        if (connectionError != null) 'connectionError': connectionError,
+        'speed': ?speed,
+        'rpm': ?rpm,
+        'coolantTemp': ?coolantTemp,
+        'fuelLevel': ?fuelLevel,
+        'engineLoad': ?engineLoad,
+        'instFuel': ?instFuel,
+        'avgFuel': ?avgFuel,
+        'voltage': ?voltage,
+        'tripDistance': ?tripDistance,
+        'isConnected': ?isConnected,
+        'connectionError': ?connectionError,
       });
     } on PlatformException catch (_) {
       // Ignore errors – Android Auto may not be connected

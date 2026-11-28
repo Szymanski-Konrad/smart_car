@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_state.dart';
-import 'package:smart_car/pages/live_data/model/trip_record.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_state.dart';
+import 'package:smart_car_old/pages/live_data/model/trip_record.dart';
 
 abstract class InfoTileData<T> {
   InfoTileData({

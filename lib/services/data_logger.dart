@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/obd_command.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
-import 'package:smart_car/utils/logger.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/utils/logger.dart';
 
 /// Model reprezentujący pojedynczy odczyt OBD
 class OBDReading {

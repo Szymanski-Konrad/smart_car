@@ -5,7 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:smart_car/utils/logger.dart';
+import 'package:smart_car_old/utils/logger.dart';
 
 /// Model przechowujący pełne dane przejazdu do serializacji
 class SavedTrip {
@@ -325,15 +325,17 @@ class TripStorage {
   /// Importuj przejazd z zewnętrznego pliku
   Future<SavedTrip?> importTrip() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final files = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['json'],
-        allowMultiple: false,
       );
 
-      if (result == null || result.files.isEmpty) return null;
+      if (files.isEmpty) return null;
 
-      final file = File(result.files.first.path!);
+      final path = files.first.path;
+      if (path == null) return null;
+
+      final file = File(path);
       final content = await file.readAsString();
       final json = jsonDecode(content) as Map<String, dynamic>;
       final trip = SavedTrip.fromJson(json);
