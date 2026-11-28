@@ -1,7 +1,7 @@
 // ignore_for_file: non_constant_identifier_names
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:smart_car/app/resources/pids.dart';
+import 'package:smart_car_old/app/resources/pids.dart';
 
 part 'pids_checker.freezed.dart';
 

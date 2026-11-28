@@ -23,8 +23,11 @@ class Navigation {
     return _currentState.popUntil((route) => route.isFirst);
   }
 
-  Future<dynamic> pushAndRemoveUntil(String route, RoutePredicate predicate,
-      {Object? arguments}) {
+  Future<dynamic> pushAndRemoveUntil(
+    String route,
+    RoutePredicate predicate, {
+    Object? arguments,
+  }) {
     return _currentState.pushNamedAndRemoveUntil(
       route,
       predicate,
@@ -39,7 +42,12 @@ class Navigation {
   NavigatorState get _currentState {
     final currentState = key.currentState;
     if (currentState == null) {
-      throw ArgumentError.notNull('Current context is nullable');
+      // Navigator not yet attached.
+      throw StateError(
+        'Navigation called before the Navigator was attached. '
+        'Ensure Navigation.instance.key is set on MaterialApp.navigatorKey '
+        'before navigating.',
+      );
     }
     return currentState;
   }

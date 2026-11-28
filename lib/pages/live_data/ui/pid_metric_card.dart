@@ -1,6 +1,6 @@
 import 'package:chart_sparkline/chart_sparkline.dart';
 import 'package:flutter/material.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
 
 class PidMetricCard extends StatelessWidget {
   const PidMetricCard({

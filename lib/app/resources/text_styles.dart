@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_car_old/app/resources/app_theme.dart';
 
 abstract class TextStyles {
   TextStyles._();
@@ -11,7 +12,7 @@ abstract class TextStyles {
   static const smallValueTextStyle = TextStyle(
     fontSize: 16.0,
     fontWeight: FontWeight.normal,
-    color: Colors.orange,
+    color: AppTheme.secondary,
   );
 
   static const descriptionTextStyle = TextStyle(

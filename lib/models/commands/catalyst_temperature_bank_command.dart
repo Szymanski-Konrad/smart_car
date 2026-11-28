@@ -1,4 +1,4 @@
-import 'package:smart_car/pages/live_data/model/abstract_commands/temp_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/temp_obd_command.dart';
 
 abstract class CatalystTemperatureBankCommand extends TempObdCommand {
   CatalystTemperatureBankCommand(super.command)

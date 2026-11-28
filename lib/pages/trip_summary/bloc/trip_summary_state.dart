@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:smart_car/models/trip_summary/trip_summary.dart';
+import 'package:smart_car_old/models/trip_summary/trip_summary.dart';
 
 part 'trip_summary_state.freezed.dart';
 

@@ -1,11 +1,11 @@
 import 'package:bloc/bloc.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/navigation/navigation.dart';
-import 'package:smart_car/app/navigation/routes.dart';
-import 'package:smart_car/models/fuel_logs/fuel_log.dart';
-import 'package:smart_car/pages/create_fuel_log/ui/create_fuel_log_page.dart';
-import 'package:smart_car/pages/fuel_logs/bloc/fuel_logs_state.dart';
-import 'package:smart_car/services/firestore_handler.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/navigation/navigation.dart';
+import 'package:smart_car_old/app/navigation/routes.dart';
+import 'package:smart_car_old/models/fuel_logs/fuel_log.dart';
+import 'package:smart_car_old/pages/create_fuel_log/ui/create_fuel_log_page.dart';
+import 'package:smart_car_old/pages/fuel_logs/bloc/fuel_logs_state.dart';
+import 'package:smart_car_old/services/local_data_store.dart';
 
 class FuelLogsCubit extends Cubit<FuelLogsState> {
   FuelLogsCubit() : super(FuelLogsState()) {
@@ -14,7 +14,7 @@ class FuelLogsCubit extends Cubit<FuelLogsState> {
 
   Future<void> fetchLogs() async {
     emit(state.copyWith(isLoading: true));
-    final results = await FirestoreHandler.fetchFuelLogs();
+    final results = await LocalDataStore.fetchFuelLogs();
     GlobalBlocs.settings.updateRefuelingConsumption(results.avgConsumption);
     emit(state.copyWith(
       logs: results,
@@ -31,7 +31,7 @@ class FuelLogsCubit extends Cubit<FuelLogsState> {
   }
 
   Future<void> addLog(FuelLog log) async {
-    await FirestoreHandler.saveFuelLog(log);
+    await LocalDataStore.saveFuelLog(log);
     final logs = List<FuelLog>.from(state.logs);
     final index = logs.indexWhere((element) => element.id == log.id);
     if (index != -1) {
@@ -44,7 +44,7 @@ class FuelLogsCubit extends Cubit<FuelLogsState> {
   }
 
   Future<void> editLog(FuelLog log) async {
-    await FirestoreHandler.saveFuelLog(log);
+    await LocalDataStore.saveFuelLog(log);
     final logs = List<FuelLog>.from(state.logs);
     final index = logs.indexWhere((element) => element.id == log.id);
     if (index != -1) {

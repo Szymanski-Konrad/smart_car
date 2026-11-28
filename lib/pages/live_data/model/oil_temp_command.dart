@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/temp_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/temp_obd_command.dart';
 
 class OilTempCommand extends TempObdCommand {
   OilTempCommand() : super('015C', min: -40, max: 215, prio: 50);

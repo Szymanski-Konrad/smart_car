@@ -6,16 +6,16 @@ import 'package:flutter_mailer/flutter_mailer.dart';
 import 'package:ml_algo/ml_algo.dart';
 import 'package:ml_dataframe/ml_dataframe.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:smart_car/feautures/trip_score/trip_dataset_model.dart';
-import 'package:smart_car/pages/machine_learning/bloc/dataset_state.dart';
-import 'package:smart_car/services/firestore_handler.dart';
+import 'package:smart_car_old/features/trip_score/trip_dataset_model.dart';
+import 'package:smart_car_old/pages/machine_learning/bloc/dataset_state.dart';
+import 'package:smart_car_old/services/local_data_store.dart';
 
 class DatasetCubit extends Cubit<DatasetState> {
   DatasetCubit() : super(DatasetState());
 
   Future<void> loadDataset() async {
     emit(state.copyWith(isLoading: true));
-    final dataset = await FirestoreHandler.fetchDatasets();
+    final dataset = await LocalDataStore.fetchDatasets();
     emit(state.copyWith(isLoading: false, dataset: dataset));
 
     changeModelToModify();
@@ -52,7 +52,7 @@ class DatasetCubit extends Cubit<DatasetState> {
       final document = state.documentToModify.copyWith(datasets: list);
       datasetList[state.documentIndex] = document;
       emit(state.copyWith(dataset: datasetList));
-      await FirestoreHandler.saveTripDataset(document);
+      await LocalDataStore.saveTripDataset(document);
     }
 
     changeModelToModify();

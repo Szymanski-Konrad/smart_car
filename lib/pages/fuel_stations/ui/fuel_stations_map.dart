@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:smart_car/app/navigation/navigation.dart';
-import 'package:smart_car/app/navigation/routes.dart';
-import 'package:smart_car/models/gas_stations/gas_station.dart';
-import 'package:smart_car/models/overpass/overpass_query.dart';
-import 'package:smart_car/pages/station_details/ui/station_details_page.dart';
-import 'package:smart_car/utils/ui/fuel_price_card.dart';
+import 'package:smart_car_old/app/navigation/navigation.dart';
+import 'package:smart_car_old/app/navigation/routes.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/models/overpass/overpass_query.dart';
+import 'package:smart_car_old/pages/station_details/ui/station_details_page.dart';
+import 'package:smart_car_old/utils/ui/fuel_price_card.dart';
 
 class FuelStationsMap extends StatefulWidget {
   const FuelStationsMap({
@@ -54,8 +54,8 @@ class _FuelStationsMapState extends State<FuelStationsMap> {
       mapController: mapController,
       children: [
         TileLayer(
-          urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-          subdomains: const ['a', 'b', 'c'],
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          userAgentPackageName: 'com.smart.smart_car',
         ),
         MarkerLayer(markers: widget.gasStations.map(_buildMarker).toList()),
       ],

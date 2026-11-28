@@ -1,10 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:line_icons/line_icons.dart';
-import 'package:smart_car/app/resources/constants.dart';
-import 'package:smart_car/app/resources/strings.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_state.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/obd_command.dart';
+import 'package:smart_car_old/app/resources/constants.dart';
+import 'package:smart_car_old/app/resources/strings.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_state.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/obd_command.dart';
 
 enum FuelSystemStatus {
   motorOff,

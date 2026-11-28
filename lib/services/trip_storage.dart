@@ -3,7 +3,9 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:smart_car_old/utils/logger.dart';
 
 /// Model przechowujący pełne dane przejazdu do serializacji
 class SavedTrip {
@@ -171,7 +173,7 @@ class TripStorage {
     _tripStartTime = DateTime.now();
     _isRecording = true;
     _snapshots.clear();
-    print('TripStorage: Started recording trip');
+    Logger.logToFile('TripStorage: Started recording trip');
   }
 
   /// Zarejestruj snapshot danych OBD
@@ -214,7 +216,7 @@ class TripStorage {
     _snapshots.clear();
 
     final path = await _saveTrip(savedTrip);
-    print('TripStorage: Saved trip to $path');
+    Logger.logToFile('TripStorage: Saved trip to $path');
     return path;
   }
 
@@ -285,8 +287,15 @@ class TripStorage {
             vehicleName: (json['metadata'] as Map?)?['vehicleName'] as String?,
           ),
         );
-      } catch (e) {
-        print('TripStorage: Error reading trip file ${file.path}: $e');
+      } catch (e, st) {
+        Sentry.captureException(
+          e,
+          stackTrace: st,
+          hint: Hint.withMap({
+            'context': 'TripStorage: read trip file',
+            'path': file.path,
+          }),
+        );
       }
     }
 
@@ -303,8 +312,12 @@ class TripStorage {
       final content = await file.readAsString();
       final json = jsonDecode(content) as Map<String, dynamic>;
       return SavedTrip.fromJson(json);
-    } catch (e) {
-      print('TripStorage: Error loading trip: $e');
+    } catch (e, st) {
+      Sentry.captureException(
+        e,
+        stackTrace: st,
+        hint: Hint.withMap({'context': 'TripStorage: load trip', 'path': path}),
+      );
       return null;
     }
   }
@@ -312,15 +325,17 @@ class TripStorage {
   /// Importuj przejazd z zewnętrznego pliku
   Future<SavedTrip?> importTrip() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final files = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['json'],
-        allowMultiple: false,
       );
 
-      if (result == null || result.files.isEmpty) return null;
+      if (files.isEmpty) return null;
 
-      final file = File(result.files.first.path!);
+      final path = files.first.path;
+      if (path == null) return null;
+
+      final file = File(path);
       final content = await file.readAsString();
       final json = jsonDecode(content) as Map<String, dynamic>;
       final trip = SavedTrip.fromJson(json);
@@ -328,8 +343,12 @@ class TripStorage {
       // Zapisz do lokalnego katalogu
       await _saveTrip(trip);
       return trip;
-    } catch (e) {
-      print('TripStorage: Error importing trip: $e');
+    } catch (e, st) {
+      Sentry.captureException(
+        e,
+        stackTrace: st,
+        hint: Hint.withMap({'context': 'TripStorage: import trip'}),
+      );
       return null;
     }
   }
@@ -393,13 +412,17 @@ class TripStorage {
 
   /// Udostępnij przejazd (JSON)
   Future<void> shareTrip(String path, {String? message}) async {
-    await Share.shareXFiles([XFile(path)], text: message ?? 'Dane przejazdu');
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(path)], text: message ?? 'Dane przejazdu'),
+    );
   }
 
   /// Udostępnij przejazd jako CSV
   Future<void> shareTripAsCsv(String path) async {
     final csvPath = await exportToCsv(path);
-    await Share.shareXFiles([XFile(csvPath)], text: 'Dane przejazdu (CSV)');
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(csvPath)], text: 'Dane przejazdu (CSV)'),
+    );
   }
 
   /// Usuń przejazd

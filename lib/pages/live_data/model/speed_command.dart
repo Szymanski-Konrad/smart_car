@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
 
 class SpeedCommand extends VisibleObdCommand {
   SpeedCommand() : super('010D', min: 0, max: 140, prio: 0);

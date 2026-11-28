@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/app/resources/constants.dart';
-import 'package:smart_car/app/resources/text_styles.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_state.dart';
-import 'package:smart_car/pages/live_data/model/trip_record.dart';
-import 'package:smart_car/utils/date_extension.dart';
-import 'package:smart_car/utils/info_tile_data.dart';
-import 'package:smart_car/utils/media_query_extensions.dart';
+import 'package:smart_car_old/app/resources/constants.dart';
+import 'package:smart_car_old/app/resources/text_styles.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_state.dart';
+import 'package:smart_car_old/pages/live_data/model/trip_record.dart';
+import 'package:smart_car_old/utils/date_extension.dart';
+import 'package:smart_car_old/utils/info_tile_data.dart';
+import 'package:smart_car_old/utils/media_query_extensions.dart';
 
 double _tileWidth(BuildContext context) {
   final widthFactor = MediaQuery.of(context).isLarge

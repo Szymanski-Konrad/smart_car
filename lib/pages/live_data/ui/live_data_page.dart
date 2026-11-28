@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/resources/pids.dart';
-import 'package:smart_car/app/resources/strings.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_cubit.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_state.dart';
-import 'package:smart_car/pages/live_data/ui/all_pids_tab.dart';
-import 'package:smart_car/pages/live_data/ui/charts_tab.dart';
-import 'package:smart_car/pages/live_data/ui/live_trip_preview_tab.dart';
-import 'package:smart_car/utils/route_argument.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/resources/pids.dart';
+import 'package:smart_car_old/app/resources/strings.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_cubit.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_state.dart';
+import 'package:smart_car_old/pages/live_data/ui/all_pids_tab.dart';
+import 'package:smart_car_old/pages/live_data/ui/bluetooth_logs_tab.dart';
+import 'package:smart_car_old/pages/live_data/ui/charts_tab.dart';
+import 'package:smart_car_old/pages/live_data/ui/live_trip_preview_tab.dart';
+import 'package:smart_car_old/utils/route_argument.dart';
 
 class LiveDataPageArguments {
   LiveDataPageArguments({this.isLocalMode = false});
@@ -26,16 +27,24 @@ class LiveDataPage extends StatelessWidget
     return PopScope(
       canPop: true,
 
-      onPopInvoked: (didPop) {
+      onPopInvokedWithResult: (didPop, _) {
         if (!didPop) return;
-        if (isLocalMode || GlobalBlocs.liveData.state.isConnnectingError) {
+        if (isLocalMode || GlobalBlocs.liveData.state.isConnectingError) {
           GlobalBlocs.liveData.closeConnection();
         }
       },
       child: BlocBuilder<LiveDataCubit, LiveDataState>(
         bloc: GlobalBlocs.liveData,
+        buildWhen: (p, n) =>
+            p.isConnectingError != n.isConnectingError ||
+            p.isConnecting != n.isConnecting ||
+            p.isLocalMode != n.isLocalMode ||
+            p.isRunning != n.isRunning ||
+            p.isTripClosing != n.isTripClosing ||
+            p.localTripProgress != n.localTripProgress ||
+            p.supportedPids.length != n.supportedPids.length,
         builder: (context, state) {
-          return state.isConnnectingError
+          return state.isConnectingError
               ? Scaffold(
                   appBar: AppBar(),
                   body: const Center(child: Text(Strings.cannotConnect)),
@@ -66,17 +75,31 @@ class LiveDataPage extends StatelessWidget
                         ),
                     ],
                   ),
+
                   body: SafeArea(
                     child: DefaultTabController(
-                      length: 3,
+                      length: 4,
                       child: Column(
                         children: [
                           const TabBar(
                             isScrollable: false,
                             tabs: [
-                              Tab(icon: Icon(Icons.dashboard)),
-                              Tab(icon: Icon(Icons.show_chart)),
-                              Tab(icon: Icon(Icons.list)),
+                              Tab(
+                                icon: Icon(Icons.dashboard, size: 22),
+                                text: 'Podsumowanie',
+                              ),
+                              Tab(
+                                icon: Icon(Icons.show_chart, size: 22),
+                                text: 'Wykresy',
+                              ),
+                              Tab(
+                                icon: Icon(Icons.list, size: 22),
+                                text: 'PIDs',
+                              ),
+                              Tab(
+                                icon: Icon(Icons.terminal, size: 22),
+                                text: 'Logi',
+                              ),
                             ],
                           ),
                           Expanded(
@@ -85,6 +108,7 @@ class LiveDataPage extends StatelessWidget
                                 const LiveTripPreviewTab(),
                                 const ChartsTab(),
                                 const AllPidsTab(),
+                                const BluetoothLogsTab(),
                               ],
                             ),
                           ),

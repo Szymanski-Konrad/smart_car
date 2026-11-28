@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/app/navigation/navigation.dart';
-import 'package:smart_car/app/navigation/routes.dart';
-import 'package:smart_car/models/fuel_logs/fuel_log.dart';
-import 'package:smart_car/pages/create_fuel_log/ui/create_fuel_log_page.dart';
-import 'package:smart_car/utils/date_extension.dart';
-import 'package:smart_car/utils/ui/fuel_type_helpers.dart';
+import 'package:smart_car_old/app/navigation/navigation.dart';
+import 'package:smart_car_old/app/navigation/routes.dart';
+import 'package:smart_car_old/models/fuel_logs/fuel_log.dart';
+import 'package:smart_car_old/pages/create_fuel_log/ui/create_fuel_log_page.dart';
+import 'package:smart_car_old/utils/date_extension.dart';
+import 'package:smart_car_old/utils/ui/fuel_type_helpers.dart';
 
 class FuelLogCard extends StatelessWidget {
   const FuelLogCard({

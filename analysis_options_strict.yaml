@@ -1,0 +1,14 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    use_key_in_widget_constructors: true
+    non_constant_identifier_names: true
+    avoid_print: true
+    no_leading_underscores_for_local_identifiers: true
+    library_private_types_in_public_api: true
+    always_put_required_named_parameters_first: true
+    avoid_empty_else: true
+    avoid_null_checks_in_equality_operators: true
+    prefer_null_aware_operators: true
+    unnecessary_statements: true

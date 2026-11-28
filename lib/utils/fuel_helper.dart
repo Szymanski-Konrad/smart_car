@@ -1,5 +1,5 @@
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/models/settings.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/models/settings.dart';
 
 abstract class FuelHelper {
   static double airFuelAspectRatio() => _fuelType.airFuelRatio;

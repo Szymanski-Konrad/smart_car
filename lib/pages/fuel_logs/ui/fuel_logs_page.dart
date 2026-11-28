@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/resources/strings.dart';
-import 'package:smart_car/pages/fuel_logs/bloc/fuel_logs_cubit.dart';
-import 'package:smart_car/pages/fuel_logs/bloc/fuel_logs_state.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/resources/strings.dart';
+import 'package:smart_car_old/pages/fuel_logs/bloc/fuel_logs_cubit.dart';
+import 'package:smart_car_old/pages/fuel_logs/bloc/fuel_logs_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:smart_car/utils/ui/fuel_log_card.dart';
-import 'package:smart_car/utils/ui/fuel_stats_card.dart';
-import 'package:smart_car/utils/ui/loading_view.dart';
+import 'package:smart_car_old/utils/ui/fuel_log_card.dart';
+import 'package:smart_car_old/utils/ui/fuel_stats_card.dart';
+import 'package:smart_car_old/utils/ui/loading_view.dart';
 
 class FuelLogsPage extends StatelessWidget {
   const FuelLogsPage({super.key});

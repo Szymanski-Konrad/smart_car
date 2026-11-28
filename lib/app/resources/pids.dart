@@ -1,67 +1,84 @@
 // ignore_for_file: constant_identifier_names
 
-import 'package:smart_car/models/commands/absolute_barometric_pressure_command.dart';
-import 'package:smart_car/models/commands/absolute_load_value_command.dart';
-import 'package:smart_car/models/commands/absolute_throttle_position_command.dart';
-import 'package:smart_car/models/commands/accelerator_pedal_position_command.dart';
-import 'package:smart_car/models/commands/actual_engine_torque_command.dart';
-import 'package:smart_car/models/commands/ambient_air_temperature_command.dart';
-import 'package:smart_car/models/commands/auxiliary_input_status_command.dart';
-import 'package:smart_car/models/commands/driver_demand_torque_command.dart';
-import 'package:smart_car/models/commands/engine_percent_torque_data_command.dart';
-import 'package:smart_car/models/commands/ethanol_fuel_percent_command.dart';
-import 'package:smart_car/models/commands/fuel_rail_absolute_pressure_command.dart';
-import 'package:smart_car/models/commands/relative_accelerator_pedal_position_command.dart';
-import 'package:smart_car/models/commands/transmission_actual_gear_command.dart';
-import 'package:smart_car/models/commands/turbocharger_rpm_command.dart';
-import 'package:smart_car/models/commands/catalyst_temperature_bank_command.dart';
-import 'package:smart_car/models/commands/commanded_egr_command.dart';
-import 'package:smart_car/models/commands/commanded_secondary_air_status_command.dart';
-import 'package:smart_car/models/commands/commanded_throttle_actuator_command.dart';
-import 'package:smart_car/models/commands/cylinder_fuel_rate_command.dart';
-import 'package:smart_car/models/commands/distance_traveled_codes_cleared.dart';
-import 'package:smart_car/models/commands/egr_error_command.dart';
-import 'package:smart_car/models/commands/engine_fuel_rate_command.dart';
-import 'package:smart_car/models/commands/engine_reference_torque_command.dart';
-import 'package:smart_car/models/commands/evap_system_vapor_pressure_command.dart';
-import 'package:smart_car/models/commands/fuel_injection_time.dart';
-import 'package:smart_car/models/commands/fuel_pressure_command.dart';
-import 'package:smart_car/models/commands/fuel_rail_gauge_pressure_command.dart';
-import 'package:smart_car/models/commands/fuel_rail_pressure_command.dart';
-import 'package:smart_car/models/commands/fuel_type_command.dart';
-import 'package:smart_car/models/commands/hybrid_battery_remaining_life_command.dart';
-import 'package:smart_car/models/commands/odometer_command.dart';
-import 'package:smart_car/models/commands/relative_throttle_position_command.dart';
-import 'package:smart_car/models/commands/run_time_since_start_command.dart';
-import 'package:smart_car/models/commands/time_run_with_mil_on_command.dart';
-import 'package:smart_car/models/commands/time_since_troubles_codes_cleared_command.dart';
-import 'package:smart_car/models/commands/warmups_since_codes_cleared_command.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/obd_command.dart';
-import 'package:smart_car/pages/live_data/model/battery_voltage_command.dart';
-import 'package:smart_car/pages/live_data/model/commanded_evaporative_purge_command.dart';
-import 'package:smart_car/pages/live_data/model/commands/oxygen_commands/oxygen_senor_trim_volts.dart';
-import 'package:smart_car/pages/live_data/model/commands/oxygen_commands/oxygen_sensor_lambda_voltage_command.dart';
-import 'package:smart_car/pages/live_data/model/commands/oxygen_commands/oxygen_sensor_lamdba_current_command.dart';
-import 'package:smart_car/pages/live_data/model/commaned_air_fuel_ratio_command.dart';
-import 'package:smart_car/pages/live_data/model/control_module_voltage_command.dart';
-import 'package:smart_car/pages/live_data/model/distance_with_mil_command.dart';
-import 'package:smart_car/pages/live_data/model/engine_coolant_command.dart';
-import 'package:smart_car/pages/live_data/model/engine_load_command.dart';
-import 'package:smart_car/pages/live_data/model/fuel_level_command.dart';
-import 'package:smart_car/pages/live_data/model/fuel_system_status_command.dart';
-import 'package:smart_car/pages/live_data/model/intake_air_temp_command.dart';
-import 'package:smart_car/pages/live_data/model/maf_command.dart';
-import 'package:smart_car/pages/live_data/model/map_command.dart';
-import 'package:smart_car/pages/live_data/model/obd_standard_command.dart';
-import 'package:smart_car/pages/live_data/model/oil_temp_command.dart';
-import 'package:smart_car/pages/live_data/model/rpm_command.dart';
-import 'package:smart_car/pages/live_data/model/speed_command.dart';
-import 'package:smart_car/pages/live_data/model/term_fuel_trim_command.dart';
-import 'package:smart_car/pages/live_data/model/throttle_position_command.dart';
-import 'package:smart_car/pages/live_data/model/timing_advance_command.dart';
+import 'package:smart_car_old/models/commands/absolute_barometric_pressure_command.dart';
+import 'package:smart_car_old/models/commands/monitor_status_command.dart';
+import 'package:smart_car_old/models/commands/absolute_evap_vapor_pressure_command.dart';
+import 'package:smart_car_old/models/commands/auxiliary_io_supported_command.dart';
+import 'package:smart_car_old/models/commands/emission_requirements_command.dart';
+import 'package:smart_car_old/models/commands/engine_coolant_temp_extended_command.dart';
+import 'package:smart_car_old/models/commands/evap_vapor_pressure_v2_command.dart';
+import 'package:smart_car_old/models/commands/intake_air_temp_extended_command.dart';
+import 'package:smart_car_old/models/commands/maf_sensor_extended_command.dart';
+import 'package:smart_car_old/models/commands/max_maf_value_command.dart';
+import 'package:smart_car_old/models/commands/max_values_command.dart';
+import 'package:smart_car_old/models/commands/monitor_status_drive_cycle_command.dart';
+import 'package:smart_car_old/models/commands/oxygen_sensors_present_command.dart';
+import 'package:smart_car_old/models/commands/oxygen_sensors_present_four_banks_command.dart';
+import 'package:smart_car_old/models/commands/secondary_o2_trim_long_b1b3_command.dart';
+import 'package:smart_car_old/models/commands/secondary_o2_trim_long_b2b4_command.dart';
+import 'package:smart_car_old/models/commands/secondary_o2_trim_short_b1b3_command.dart';
+import 'package:smart_car_old/models/commands/secondary_o2_trim_short_b2b4_command.dart';
+import 'package:smart_car_old/models/commands/absolute_load_value_command.dart';
+import 'package:smart_car_old/models/commands/absolute_throttle_position_command.dart';
+import 'package:smart_car_old/models/commands/accelerator_pedal_position_command.dart';
+import 'package:smart_car_old/models/commands/actual_engine_torque_command.dart';
+import 'package:smart_car_old/models/commands/ambient_air_temperature_command.dart';
+import 'package:smart_car_old/models/commands/auxiliary_input_status_command.dart';
+import 'package:smart_car_old/models/commands/driver_demand_torque_command.dart';
+import 'package:smart_car_old/models/commands/engine_percent_torque_data_command.dart';
+import 'package:smart_car_old/models/commands/ethanol_fuel_percent_command.dart';
+import 'package:smart_car_old/models/commands/fuel_rail_absolute_pressure_command.dart';
+import 'package:smart_car_old/models/commands/relative_accelerator_pedal_position_command.dart';
+import 'package:smart_car_old/models/commands/transmission_actual_gear_command.dart';
+import 'package:smart_car_old/models/commands/turbocharger_rpm_command.dart';
+import 'package:smart_car_old/models/commands/catalyst_temperature_bank_command.dart';
+import 'package:smart_car_old/models/commands/commanded_egr_command.dart';
+import 'package:smart_car_old/models/commands/commanded_secondary_air_status_command.dart';
+import 'package:smart_car_old/models/commands/commanded_throttle_actuator_command.dart';
+import 'package:smart_car_old/models/commands/cylinder_fuel_rate_command.dart';
+import 'package:smart_car_old/models/commands/distance_traveled_codes_cleared.dart';
+import 'package:smart_car_old/models/commands/egr_error_command.dart';
+import 'package:smart_car_old/models/commands/engine_fuel_rate_command.dart';
+import 'package:smart_car_old/models/commands/engine_reference_torque_command.dart';
+import 'package:smart_car_old/models/commands/evap_system_vapor_pressure_command.dart';
+import 'package:smart_car_old/models/commands/fuel_injection_time.dart';
+import 'package:smart_car_old/models/commands/fuel_pressure_command.dart';
+import 'package:smart_car_old/models/commands/fuel_rail_gauge_pressure_command.dart';
+import 'package:smart_car_old/models/commands/fuel_rail_pressure_command.dart';
+import 'package:smart_car_old/models/commands/fuel_type_command.dart';
+import 'package:smart_car_old/models/commands/hybrid_battery_remaining_life_command.dart';
+import 'package:smart_car_old/models/commands/odometer_command.dart';
+import 'package:smart_car_old/models/commands/relative_throttle_position_command.dart';
+import 'package:smart_car_old/models/commands/run_time_since_start_command.dart';
+import 'package:smart_car_old/models/commands/time_run_with_mil_on_command.dart';
+import 'package:smart_car_old/models/commands/time_since_troubles_codes_cleared_command.dart';
+import 'package:smart_car_old/models/commands/warmups_since_codes_cleared_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/battery_voltage_command.dart';
+import 'package:smart_car_old/pages/live_data/model/commanded_evaporative_purge_command.dart';
+import 'package:smart_car_old/pages/live_data/model/commands/oxygen_commands/oxygen_senor_trim_volts.dart';
+import 'package:smart_car_old/pages/live_data/model/commands/oxygen_commands/oxygen_sensor_lambda_voltage_command.dart';
+import 'package:smart_car_old/pages/live_data/model/commands/oxygen_commands/oxygen_sensor_lamdba_current_command.dart';
+import 'package:smart_car_old/pages/live_data/model/commaned_air_fuel_ratio_command.dart';
+import 'package:smart_car_old/pages/live_data/model/control_module_voltage_command.dart';
+import 'package:smart_car_old/pages/live_data/model/distance_with_mil_command.dart';
+import 'package:smart_car_old/pages/live_data/model/engine_coolant_command.dart';
+import 'package:smart_car_old/pages/live_data/model/engine_load_command.dart';
+import 'package:smart_car_old/pages/live_data/model/fuel_level_command.dart';
+import 'package:smart_car_old/pages/live_data/model/fuel_system_status_command.dart';
+import 'package:smart_car_old/pages/live_data/model/intake_air_temp_command.dart';
+import 'package:smart_car_old/pages/live_data/model/maf_command.dart';
+import 'package:smart_car_old/pages/live_data/model/map_command.dart';
+import 'package:smart_car_old/pages/live_data/model/obd_standard_command.dart';
+import 'package:smart_car_old/pages/live_data/model/oil_temp_command.dart';
+import 'package:smart_car_old/pages/live_data/model/rpm_command.dart';
+import 'package:smart_car_old/pages/live_data/model/speed_command.dart';
+import 'package:smart_car_old/pages/live_data/model/term_fuel_trim_command.dart';
+import 'package:smart_car_old/pages/live_data/model/throttle_position_command.dart';
+import 'package:smart_car_old/pages/live_data/model/timing_advance_command.dart';
 
 abstract class Pids {
-  // Unsupported pids
+  // Previously unsupported PIDs – now implemented
   static const String oxygenSensorsPresents2B = '13';
   static const String oxygenSensorsPresents4B = '1D';
   static const String monitorStatusDriveCycle = '41';
@@ -76,10 +93,11 @@ abstract class Pids {
   static const String emissionRequirements = '5F';
   static const String auxiliarySupported = '65';
   static const String mafSensor = '66';
-  static const String engineCoolantTemp = '67';
+  static const String engineCoolantTempExtended = '67';
   static const String intakeAirTempSensor = '68';
 
   // Supported pids
+  static const String monitorStatus = '01';
   static const String fuelSystemStatus = '03';
   static const String engineLoad = '04';
   static const String engineCoolant = '05';
@@ -300,14 +318,65 @@ enum PID {
   turbochargerRpm,
   transmissionActualGear,
   cylinderFuelRate,
+  oxygenSensorsPresent2B,
+  oxygenSensorsPresent4B,
+  monitorStatusDriveCycle,
+  maxValues,
+  maxMafValue,
+  absoluteEvapVaporPressure,
+  evapVaporPressureV2,
+  secondaryO2TrimShortB1B3,
+  secondaryO2TrimLongB1B3,
+  secondaryO2TrimShortB2B4,
+  secondaryO2TrimLongB2B4,
+  emissionRequirements,
+  auxiliaryIOSupported,
+  mafSensorExtended,
+  engineCoolantTempExtended,
+  intakeAirTempExtended,
+  monitorStatus,
   unknown,
 }
 
 extension PIDExtension on PID {
   static PID code(String value) {
     switch (value) {
+      case Pids.monitorStatus:
+        return PID.monitorStatus;
       case Pids.cylinderFuelRate:
         return PID.cylinderFuelRate;
+      case Pids.oxygenSensorsPresents2B:
+        return PID.oxygenSensorsPresent2B;
+      case Pids.oxygenSensorsPresents4B:
+        return PID.oxygenSensorsPresent4B;
+      case Pids.monitorStatusDriveCycle:
+        return PID.monitorStatusDriveCycle;
+      case Pids.maxValuesP1:
+        return PID.maxValues;
+      case Pids.maxMAFValue:
+        return PID.maxMafValue;
+      case Pids.absoluteEvapSystemVaporPressure:
+        return PID.absoluteEvapVaporPressure;
+      case Pids.evapSystemVaporPressureV2:
+        return PID.evapVaporPressureV2;
+      case Pids.secondaryOxygenSensor1:
+        return PID.secondaryO2TrimShortB1B3;
+      case Pids.secondaryOxygenSensor2:
+        return PID.secondaryO2TrimLongB1B3;
+      case Pids.secondaryOxygenSensor3:
+        return PID.secondaryO2TrimShortB2B4;
+      case Pids.secondaryOxygenSensor4:
+        return PID.secondaryO2TrimLongB2B4;
+      case Pids.emissionRequirements:
+        return PID.emissionRequirements;
+      case Pids.auxiliarySupported:
+        return PID.auxiliaryIOSupported;
+      case Pids.mafSensor:
+        return PID.mafSensorExtended;
+      case Pids.engineCoolantTempExtended:
+        return PID.engineCoolantTempExtended;
+      case Pids.intakeAirTempSensor:
+        return PID.intakeAirTempExtended;
       case Pids.commandedSecondaryAirStatus:
         return PID.commandedSecondaryAirStatus;
       case Pids.auxiliaryInputStatus:
@@ -489,6 +558,8 @@ extension PIDExtension on PID {
 
   ObdCommand? get command {
     switch (this) {
+      case PID.monitorStatus:
+        return MonitorStatusCommand();
       case PID.atrv:
         return BatteryVoltageCommand();
       case PID.odometer:
@@ -667,6 +738,38 @@ extension PIDExtension on PID {
         return TransmissionActualGearCommand();
       case PID.cylinderFuelRate:
         return CylinderFuelRateCommand();
+      case PID.oxygenSensorsPresent2B:
+        return OxygenSensorsPresentCommand();
+      case PID.oxygenSensorsPresent4B:
+        return OxygenSensorsPresentFourBanksCommand();
+      case PID.monitorStatusDriveCycle:
+        return MonitorStatusDriveCycleCommand();
+      case PID.maxValues:
+        return MaxValuesCommand();
+      case PID.maxMafValue:
+        return MaxMafValueCommand();
+      case PID.absoluteEvapVaporPressure:
+        return AbsoluteEvapVaporPressureCommand();
+      case PID.evapVaporPressureV2:
+        return EvapVaporPressureV2Command();
+      case PID.secondaryO2TrimShortB1B3:
+        return SecondaryO2TrimShortB1B3Command();
+      case PID.secondaryO2TrimLongB1B3:
+        return SecondaryO2TrimLongB1B3Command();
+      case PID.secondaryO2TrimShortB2B4:
+        return SecondaryO2TrimShortB2B4Command();
+      case PID.secondaryO2TrimLongB2B4:
+        return SecondaryO2TrimLongB2B4Command();
+      case PID.emissionRequirements:
+        return EmissionRequirementsCommand();
+      case PID.auxiliaryIOSupported:
+        return AuxiliaryIOSupportedCommand();
+      case PID.mafSensorExtended:
+        return MafSensorExtendedCommand();
+      case PID.engineCoolantTempExtended:
+        return EngineCoolantTempExtendedCommand();
+      case PID.intakeAirTempExtended:
+        return IntakeAirTempExtendedCommand();
     }
   }
 }

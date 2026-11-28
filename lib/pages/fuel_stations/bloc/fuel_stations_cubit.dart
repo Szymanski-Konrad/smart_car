@@ -1,9 +1,9 @@
 import 'package:bloc/bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:smart_car/models/gas_stations/gas_station.dart';
-import 'package:smart_car/models/overpass/overpass_query.dart';
-import 'package:smart_car/pages/fuel_stations/bloc/fuel_stations_state.dart';
-import 'package:smart_car/services/overpass_api.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/models/overpass/overpass_query.dart';
+import 'package:smart_car_old/pages/fuel_stations/bloc/fuel_stations_state.dart';
+import 'package:smart_car_old/services/overpass_api.dart';
 
 class FuelStationsCubit extends Cubit<FuelStationsState> {
   FuelStationsCubit() : super(FuelStationsState());

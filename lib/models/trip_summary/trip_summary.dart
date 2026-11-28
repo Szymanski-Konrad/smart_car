@@ -2,9 +2,10 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:smart_car/utils/date_extension.dart';
-import 'package:smart_car/utils/fuel_helper.dart';
-import 'package:smart_car/utils/location_helper.dart';
+import 'package:smart_car_old/features/trip_analysis/trip_analysis.dart';
+import 'package:smart_car_old/utils/date_extension.dart';
+import 'package:smart_car_old/utils/fuel_helper.dart';
+import 'package:smart_car_old/utils/location_helper.dart';
 
 part 'trip_summary.freezed.dart';
 part 'trip_summary.g.dart';
@@ -45,6 +46,7 @@ abstract class TripSummary with _$TripSummary {
     @JsonKey(toJson: LocationHelper.tryCoordsToJson) LatLng? startLocation,
     @JsonKey(toJson: LocationHelper.tryCoordsToJson) LatLng? endLocation,
     String? vin,
+    TripAnalysis? analysis,
   }) = _TripSummary;
 
   factory TripSummary.fromJson(Map<String, dynamic> json) =>

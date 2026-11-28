@@ -1,12 +1,10 @@
-// ignore_for_file: prefer_typing_uninitialized_variables
-
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:smart_car/models/gas_stations/gas_station.dart';
-import 'package:smart_car/models/overpass/overpass_query.dart';
-import 'package:smart_car/services/firestore_handler.dart';
-import 'package:smart_car/utils/logger.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/models/overpass/overpass_query.dart';
+import 'package:smart_car_old/services/local_data_store.dart';
+import 'package:smart_car_old/utils/logger.dart';
 import 'package:xml/xml.dart';
 import 'package:http/http.dart';
 
@@ -41,18 +39,18 @@ class OverpassApi {
       return Future.value([]);
     }
 
-    var responseJson;
+    Map<String, dynamic>? responseJson;
 
     try {
-      responseJson = jsonDecode(responseText);
+      responseJson = jsonDecode(responseText) as Map<String, dynamic>;
     } catch (exception) {
       String error = '';
       final document = XmlDocument.parse(responseText);
       final paragraphs = document.findAllElements("p");
 
       for (var element in paragraphs) {
-        if (element.text.trim() != '') {
-          error += element.text.trim();
+        if (element.value != null && element.value!.trim() != '') {
+          error += element.value!.trim();
         }
       }
 
@@ -65,7 +63,7 @@ class OverpassApi {
 
     List<ResponseLocation> resultList = [];
 
-    for (var location in responseJson['elements']) {
+    for (var location in responseJson['elements'] as List<dynamic>) {
       final item = ResponseLocation.fromJson(location);
       if (item != null) {
         resultList.add(item);
@@ -124,7 +122,7 @@ class OverpassApi {
   ) async {
     final gasStations = <GasStation>[];
     final ids = locations.map((e) => e.id.toString()).toList();
-    final remoteStations = await FirestoreHandler.getAllStations(ids);
+    final remoteStations = await LocalDataStore.getAllStations(ids);
     if (remoteStations.length == locations.length) {
       return remoteStations;
     }

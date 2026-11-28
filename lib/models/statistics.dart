@@ -5,7 +5,7 @@ part 'statistics.g.dart';
 
 @freezed
 abstract class Statistics with _$Statistics {
-  factory Statistics({
+  const factory Statistics({
     @Default(0) double fuelUsed,
     @Default(0) double distance,
     @Default(0) double refuelingConsumption,

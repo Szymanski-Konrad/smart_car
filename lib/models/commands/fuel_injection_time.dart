@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
 
 class FuelInjectionTime extends VisibleObdCommand {
   FuelInjectionTime() : super('015D', min: -210, max: 302, prio: 0);
@@ -14,7 +14,7 @@ class FuelInjectionTime extends VisibleObdCommand {
 
   @override
   void performCalculations(List<int> data) {
-    if (data.length > 2) {
+    if (data.length >= 2) {
       result = (256 * data[0] + data[1]) / 128 - 210;
       super.performCalculations(data);
     }

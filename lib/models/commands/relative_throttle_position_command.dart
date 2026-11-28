@@ -1,4 +1,4 @@
-import 'package:smart_car/pages/live_data/model/abstract_commands/percent_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/percent_obd_command.dart';
 
 class RelativeThrottlePositionCommand extends PercentObdCommand {
   RelativeThrottlePositionCommand() : super('0145', prio: 1);

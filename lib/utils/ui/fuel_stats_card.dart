@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/app/resources/strings.dart';
-import 'package:smart_car/models/fuel_logs/fuel_log.dart';
+import 'package:smart_car_old/app/resources/strings.dart';
+import 'package:smart_car_old/models/fuel_logs/fuel_log.dart';
 
 class FuelStatsCard extends StatelessWidget {
   const FuelStatsCard({super.key, required this.logs});

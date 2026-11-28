@@ -1,110 +1,107 @@
-name: smart_car
+name: smart_car_old
 description: A new Flutter project.
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.0.0+2
+version: 1.0.0+7
 
 environment:
-  sdk: ">=3.9.0 <4.0.0"
+  sdk: ">=3.10.0 <4.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
 
   # Machine learning
-  ml_algo: ^16.15.2
-  ml_dataframe: ^1.0.0
+  ml_algo: ^16.18.2
+  ml_dataframe: ^1.6.0
   ml_preprocessing: ^7.0.2
 
   # Bluetooth
   flutter_bluetooth_classic_serial: ^1.3.2
 
+  # Runtime permissions (Bluetooth "Nearby devices" on Android 12+)
+  permission_handler: ^13.0.1
+
   # Charts
-  fl_chart: ^1.1.1
-  chart_sparkline: ^1.0.7
+  fl_chart: ^1.3.1
+  chart_sparkline: ^1.1.3
 
   # Logging
-  flutter_logs: ^2.2.1
+  flutter_logs: ^2.2.8
 
   # GPS
-  location: ^8.0.1
-  haversine_distance: ^1.2.1
+  location: ^10.2.0
 
   # Bloc
-  bloc: ^9.1.0
+  bloc: ^9.2.1
   flutter_bloc: ^9.1.1
 
   # Mailer
-  flutter_mailer: ^3.0.1
+  flutter_mailer: ^3.0.3
 
   # Sensors
-  sensors_plus: ^7.0.0
+  sensors_plus: ^7.1.1
 
   # Storage
-  shared_preferences: ^2.0.11
+  shared_preferences: ^2.5.6
+  drift: ^2.35.4
+  sqlite3_flutter_libs: ^0.6.0+eol
+  path: ^1.9.1
 
   # Json annotation
-  json_annotation: ^4.9.0
+  json_annotation: ^4.12.0
   freezed_annotation: ^3.1.0
 
   # Path provider
-  path_provider: ^2.0.8
+  path_provider: ^2.1.6
 
   # Foreground service
-  flutter_foreground_task: ^9.1.0
-  flutter_background: ^1.3.0+1
+  flutter_background: ^1.3.1
 
   # Toast
-  fluttertoast: ^9.0.0
-  another_flushbar: ^1.10.28 
+  fluttertoast: ^10.0.3
+  another_flushbar: ^2.2.4
 
   # Icons
-  line_icons: ^2.0.1
-  ionicons: ^0.2.2
-  cupertino_icons: ^1.0.2
+  line_icons: ^2.0.3
+  ionicons: ^0.2.3
+  cupertino_icons: ^2.0.0
 
   # Maps
-  flutter_map: ^8.2.2
-  latlong2: ^0.9.1
-  xml: ^6.1.0
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+  xml: ^7.1.0
   http: ^1.6.0
 
   # intl
-  intl: ^0.20.2
-
-  # Firebase
-  firebase_core: ^4.3.0
-  cloud_firestore: ^6.1.1
+  intl: ^0.20.3
 
   # Uuid
-  uuid: ^4.5.2
+  uuid: ^4.6.0
 
   # Timeago
-  timeago: ^3.2.2
-  csv: ^5.0.1
-  
+  timeago: ^3.7.1
+  csv: ^5.1.1
+
   # Share
-  share_plus: ^10.0.0
+  share_plus: ^13.3.1
 
   # File picker
-  file_picker: ^8.0.0
+  file_picker: ^13.4.1
 
   # Sentry
-  sentry_flutter: ^9.9.1
+  sentry_flutter: ^10.6.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
   flutter_lints: ^6.0.0
-  freezed: ^3.2.3
-  build_runner: ^2.10.4
-  json_serializable: ^6.1.1
-
-dependency_overrides:
-  file: ^7.0.1
-  quiver: ^3.2.2
+  freezed: ^4.0.3
+  build_runner: ^2.17.1
+  json_serializable: ^6.15.2
+  drift_dev: ^2.35.3
 
 flutter:
   uses-material-design: true

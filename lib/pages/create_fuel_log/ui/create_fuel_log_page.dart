@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:smart_car/models/fuel_logs/fuel_log.dart';
-import 'package:smart_car/models/gas_stations/gas_station.dart';
-import 'package:smart_car/pages/create_fuel_log/bloc/create_fuel_log_cubit.dart';
-import 'package:smart_car/pages/create_fuel_log/bloc/create_fuel_log_state.dart';
-import 'package:smart_car/utils/list_extension.dart';
-import 'package:smart_car/utils/route_argument.dart';
-import 'package:smart_car/utils/scoped_bloc_builder.dart';
-import 'package:smart_car/utils/ui/fuel_type_helpers.dart';
-import 'package:smart_car/utils/validators.dart';
+import 'package:smart_car_old/models/fuel_logs/fuel_log.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/pages/create_fuel_log/bloc/create_fuel_log_cubit.dart';
+import 'package:smart_car_old/pages/create_fuel_log/bloc/create_fuel_log_state.dart';
+import 'package:smart_car_old/utils/list_extension.dart';
+import 'package:smart_car_old/utils/route_argument.dart';
+import 'package:smart_car_old/utils/scoped_bloc_builder.dart';
+import 'package:smart_car_old/utils/ui/fuel_type_helpers.dart';
+import 'package:smart_car_old/utils/validators.dart';
 
 class CreateFuelLogPageArgument {
   CreateFuelLogPageArgument({

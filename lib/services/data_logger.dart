@@ -2,9 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/obd_command.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/utils/logger.dart';
 
 /// Model reprezentujący pojedynczy odczyt OBD
 class OBDReading {
@@ -130,10 +132,11 @@ class DataLogger {
       readings: [],
       metadata: metadata ?? {},
     );
+
     _isLogging = true;
     _readingsSinceLastFlush = 0;
 
-    print('DataLogger: Started session $sessionId');
+    Logger.logToFile('DataLogger: Started session $sessionId');
   }
 
   /// Zatrzymaj sesję i zapisz do pliku
@@ -144,7 +147,9 @@ class DataLogger {
     _isLogging = false;
 
     final path = await _saveSession(_currentSession!);
-    print('DataLogger: Stopped session ${_currentSession!.id}, saved to $path');
+    Logger.logToFile(
+      'DataLogger: Stopped session ${_currentSession!.id}, saved to $path',
+    );
 
     _currentSession = null;
     return path;
@@ -248,8 +253,12 @@ class DataLogger {
       final jsonString = jsonEncode(_currentSession!.toJson());
       await tempFile.writeAsString(jsonString);
       _readingsSinceLastFlush = 0;
-    } catch (e) {
-      print('DataLogger: Error flushing to temp file: $e');
+    } catch (e, st) {
+      Sentry.captureException(
+        e,
+        stackTrace: st,
+        hint: Hint.withMap({'context': 'DataLogger: flush to temp file'}),
+      );
     }
   }
 
@@ -286,8 +295,15 @@ class DataLogger {
             readingsCount: json['readingsCount'] as int? ?? 0,
           ),
         );
-      } catch (e) {
-        print('DataLogger: Error reading session file: $e');
+      } catch (e, st) {
+        Sentry.captureException(
+          e,
+          stackTrace: st,
+          hint: Hint.withMap({
+            'context': 'DataLogger: read session file',
+            'path': file.path,
+          }),
+        );
       }
     }
 
@@ -302,8 +318,15 @@ class DataLogger {
       final content = await file.readAsString();
       final json = jsonDecode(content) as Map<String, dynamic>;
       return LogSession.fromJson(json);
-    } catch (e) {
-      print('DataLogger: Error loading session: $e');
+    } catch (e, st) {
+      Sentry.captureException(
+        e,
+        stackTrace: st,
+        hint: Hint.withMap({
+          'context': 'DataLogger: load session',
+          'path': path,
+        }),
+      );
       return null;
     }
   }
@@ -328,7 +351,9 @@ class DataLogger {
 
   /// Udostępnij plik sesji
   Future<void> shareSession(String path) async {
-    await Share.shareXFiles([XFile(path)], text: 'OBD Data Log');
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(path)], text: 'OBD Data Log'),
+    );
   }
 
   /// Usuń sesję
@@ -390,8 +415,7 @@ class LogSessionInfo {
   final DateTime? endTime;
   final int readingsCount;
 
-  Duration? get duration =>
-      endTime?.difference(startTime);
+  Duration? get duration => endTime?.difference(startTime);
 
   String get durationFormatted {
     final d = duration;

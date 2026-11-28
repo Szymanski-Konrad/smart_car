@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:smart_car/models/settings.dart';
-import 'package:smart_car/models/statistics.dart';
+import 'package:smart_car_old/models/settings.dart';
+import 'package:smart_car_old/models/statistics.dart';
 
 part 'settings_state.freezed.dart';
 

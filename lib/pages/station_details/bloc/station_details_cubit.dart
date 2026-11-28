@@ -1,8 +1,8 @@
 import 'package:bloc/bloc.dart';
-import 'package:smart_car/models/gas_stations/fuel_info.dart';
-import 'package:smart_car/models/gas_stations/gas_station.dart';
-import 'package:smart_car/pages/station_details/bloc/station_details_state.dart';
-import 'package:smart_car/services/firestore_handler.dart';
+import 'package:smart_car_old/models/gas_stations/fuel_info.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/pages/station_details/bloc/station_details_state.dart';
+import 'package:smart_car_old/services/local_data_store.dart';
 
 class StationDetailsCubit extends Cubit<StationDetailsState> {
   StationDetailsCubit(GasStation station)
@@ -67,6 +67,6 @@ class StationDetailsCubit extends Cubit<StationDetailsState> {
     if (state.updatePrices.isNotEmpty) return;
     final prices = Map<FuelStationType, FuelInfo>.from(state.prices);
     final station = state.station.copyWith(fuelPrices: prices);
-    await FirestoreHandler.saveStation(station);
+    await LocalDataStore.saveStation(station);
   }
 }

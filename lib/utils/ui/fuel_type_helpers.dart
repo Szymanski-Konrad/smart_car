@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
 
 abstract class FuelTypeHelper {
   FuelTypeHelper._();

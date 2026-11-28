@@ -3,18 +3,20 @@ plugins {
     id 'kotlin-android'
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id 'dev.flutter.flutter-gradle-plugin'
-    id 'com.google.gms.google-services'
 }
 
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file('key.properties')
-if (keystorePropertiesFile.exists()) {
+def hasKeystore = keystorePropertiesFile.exists()
+if (hasKeystore) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
 android {
-    namespace 'com.smart.smart_car'
-    compileSdk flutter.compileSdkVersion
+    namespace 'com.smart.smart_car_old'
+    // permission_handler_android 14.1.1 uses API 37 (Android 17 / Cinnamon Bun)
+    // symbols, so the app must compile against SDK 37.
+    compileSdk 37
     ndkVersion flutter.ndkVersion
 
     compileOptions {
@@ -26,8 +28,13 @@ android {
         jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
+    buildFeatures {
+        buildConfig true
+    }
+
     defaultConfig {
-        applicationId 'com.smart.smart_car'
+        applicationId 'com.smart.smart_car_old'
+        // Explicit baseline for reproducible builds and Android Auto support.
         minSdkVersion flutter.minSdkVersion
         targetSdk flutter.targetSdkVersion
         versionCode flutter.versionCode
@@ -35,12 +42,14 @@ android {
         multiDexEnabled true
     }
 
-    signingConfigs {
-        release {
-            keyAlias keystoreProperties['keyAlias']
-            keyPassword keystoreProperties['keyPassword']
-            storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
-            storePassword keystoreProperties['storePassword']
+    if (hasKeystore) {
+        signingConfigs {
+            release {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+            }
         }
     }
 
@@ -53,7 +62,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            signingConfig hasKeystore ? signingConfigs.release : signingConfigs.debug
         }
     }
 }
@@ -64,4 +73,7 @@ flutter {
 
 dependencies {
     implementation 'androidx.multidex:multidex:2.0.1'
+    implementation 'androidx.car.app:app:1.7.0'
+    // Activity recognition (driving detection) + fused GPS in the native recorder
+    implementation 'com.google.android.gms:play-services-location:21.4.0'
 }

@@ -1,18 +1,18 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/navigation/navigation.dart';
-import 'package:smart_car/app/repositories/storage.dart';
-import 'package:smart_car/app/resources/constants.dart';
-import 'package:smart_car/models/fuel_logs/fuel_log.dart';
-import 'package:smart_car/models/gas_stations/gas_station.dart';
-import 'package:smart_car/models/overpass/overpass_query.dart';
-import 'package:smart_car/pages/create_fuel_log/bloc/create_fuel_log_state.dart';
-import 'package:smart_car/services/firestore_handler.dart';
-import 'package:smart_car/services/overpass_api.dart';
-import 'package:smart_car/utils/location_helper.dart';
-import 'package:smart_car/utils/validators.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/navigation/navigation.dart';
+import 'package:smart_car_old/app/repositories/storage.dart';
+import 'package:smart_car_old/app/resources/constants.dart';
+import 'package:smart_car_old/models/fuel_logs/fuel_log.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/models/overpass/overpass_query.dart';
+import 'package:smart_car_old/pages/create_fuel_log/bloc/create_fuel_log_state.dart';
+import 'package:smart_car_old/services/local_data_store.dart';
+import 'package:smart_car_old/services/overpass_api.dart';
+import 'package:smart_car_old/utils/location_helper.dart';
+import 'package:smart_car_old/utils/validators.dart';
 
 class CreateFuelLogCubit extends Cubit<CreateFuelLogState> {
   CreateFuelLogCubit({
@@ -150,7 +150,7 @@ class CreateFuelLogCubit extends Cubit<CreateFuelLogState> {
     ));
     final station = state.selectedGasStation;
     if (station != null) {
-      await FirestoreHandler.updateStationPrice(
+      await LocalDataStore.updateStationPrice(
         station: station.updatePrice(state.fuelType, state.fuelPrice),
       );
     }

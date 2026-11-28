@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:smart_car/models/fuel_logs/fuel_log.dart';
-import 'package:smart_car/models/gas_stations/gas_station.dart';
-import 'package:smart_car/utils/date_extension.dart';
+import 'package:smart_car_old/models/fuel_logs/fuel_log.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/utils/date_extension.dart';
 import 'package:uuid/uuid.dart';
 
 part 'create_fuel_log_state.freezed.dart';

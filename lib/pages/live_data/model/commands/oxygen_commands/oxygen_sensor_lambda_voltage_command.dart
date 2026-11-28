@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
-import 'package:smart_car/pages/live_data/model/commands/oxygen_commands/oxygen_mixin.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/commands/oxygen_commands/oxygen_mixin.dart';
 
 abstract class OxygenSensorLambdaVoltsCommand extends VisibleObdCommand
     implements OxygenMixin {

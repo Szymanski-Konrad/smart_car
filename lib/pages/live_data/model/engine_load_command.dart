@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/percent_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/percent_obd_command.dart';
 
 class EngineLoadCommand extends PercentObdCommand {
   EngineLoadCommand() : super('0104', prio: 0);

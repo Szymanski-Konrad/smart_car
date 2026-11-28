@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/app/resources/constants.dart';
-import 'package:smart_car/app/resources/date_formats.dart';
+import 'package:smart_car_old/app/resources/constants.dart';
+import 'package:smart_car_old/app/resources/date_formats.dart';
 
 abstract class DateTimeHelper {
   static int? secondsDiff(int? secondsSinceEpoch) {

@@ -11,6 +11,19 @@ subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
 
+// AGP 9 odrzuca biblioteki zbudowane przeciwko API 33. Plugin bluetooth ma
+// hardkodowany compileSdk 33, a permission_handler_android 14.1.1 używa symboli
+// API 37 (CINNAMON_BUN, ACCESS_LOCAL_NETWORK), więc wyrównujemy wszystkie
+// biblioteki do compileSdk 37.
+// Rejestracja musi nastąpić przed evaluationDependsOn(':app').
+subprojects { subproject ->
+    subproject.afterEvaluate {
+        if (subproject.plugins.hasPlugin('com.android.library')) {
+            subproject.android.compileSdkVersion = 37
+        }
+    }
+}
+
 subprojects {
     project.evaluationDependsOn(':app')
 }

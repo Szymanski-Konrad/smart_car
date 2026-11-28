@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/app/resources/constants.dart';
-import 'package:smart_car/pages/live_data/model/commands/pids_checker.dart';
+import 'package:smart_car_old/app/resources/constants.dart';
+import 'package:smart_car_old/pages/live_data/model/commands/pids_checker.dart';
 
 class SupportedPidsTile extends StatelessWidget {
   const SupportedPidsTile({

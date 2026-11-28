@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/models/gas_stations/fuel_info.dart';
-import 'package:smart_car/models/gas_stations/gas_station.dart';
-import 'package:smart_car/utils/ui/fuel_type_helpers.dart';
+import 'package:smart_car_old/models/gas_stations/fuel_info.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/utils/ui/fuel_type_helpers.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 class FuelPriceCard extends StatelessWidget {

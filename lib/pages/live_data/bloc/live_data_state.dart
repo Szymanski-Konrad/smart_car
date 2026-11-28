@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:location/location.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/resources/constants.dart';
-import 'package:smart_car/app/resources/pids.dart';
-import 'package:smart_car/app/resources/strings.dart';
-import 'package:smart_car/feautures/trip_score/trip_dataset_model.dart';
-import 'package:smart_car/models/trip_score_model.dart';
-import 'package:smart_car/pages/live_data/model/commands/pids_checker.dart';
-import 'package:smart_car/pages/live_data/model/fuel_system_status_command.dart';
-import 'package:smart_car/pages/live_data/model/trip_record.dart';
-import 'package:smart_car/utils/info_tile_data.dart';
-import 'package:smart_car/utils/location_helper.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/resources/constants.dart';
+import 'package:smart_car_old/app/resources/pids.dart';
+import 'package:smart_car_old/app/resources/strings.dart';
+import 'package:smart_car_old/features/trip_analysis/driving_style_scorer.dart';
+import 'package:smart_car_old/features/trip_score/trip_dataset_model.dart';
+import 'package:smart_car_old/models/trip_score_model.dart';
+import 'package:smart_car_old/pages/live_data/model/commands/pids_checker.dart';
+import 'package:smart_car_old/pages/live_data/model/fuel_system_status_command.dart';
+import 'package:smart_car_old/pages/live_data/model/trip_record.dart';
+import 'package:smart_car_old/utils/info_tile_data.dart';
+import 'package:smart_car_old/utils/location_helper.dart';
 import 'package:uuid/uuid.dart';
 
 part 'live_data_state.freezed.dart';
@@ -22,6 +23,24 @@ enum TripStatus { idle, driving, savingFuel }
 extension TripStatusExtension on TripStatus {
   bool get isDriving =>
       [TripStatus.driving, TripStatus.savingFuel].contains(this);
+}
+
+/// Which OBD source is currently used for fuel consumption calculation.
+enum FuelConsumptionSource { maf, map, fuelRate, none }
+
+extension FuelConsumptionSourceExtension on FuelConsumptionSource {
+  String get label {
+    switch (this) {
+      case FuelConsumptionSource.maf:
+        return 'MAF';
+      case FuelConsumptionSource.map:
+        return 'MAP';
+      case FuelConsumptionSource.fuelRate:
+        return 'FuelRate';
+      case FuelConsumptionSource.none:
+        return '';
+    }
+  }
 }
 
 class ReceivedData {
@@ -49,6 +68,7 @@ abstract class LiveDataState with _$LiveDataState {
     @Default(0) double smoothScore,
     double? previousEcoScore,
     double? previousSmoothScore,
+    DrivingStyleScore? drivingStyleScore,
     @Default([]) List<double> acceleration,
     String? vin,
     required DatasetsDocument datasets,
@@ -69,7 +89,7 @@ abstract class LiveDataState with _$LiveDataState {
     @Default(false) bool isRunning,
     @Default(true) bool isConnecting,
     @Default(false) bool isDisconnecting,
-    @Default(false) bool isConnnectingError,
+    @Default(false) bool isConnectingError,
     @Default(false) bool isTripEnded,
     @Default(false) bool isTripClosing,
     @Default(false) bool alreadyAskedForFueling,
@@ -80,6 +100,8 @@ abstract class LiveDataState with _$LiveDataState {
     @Default(FuelSystemStatus.motorOff) FuelSystemStatus fuelSystemStatus,
     @Default(0) int averageResponseTime,
     @Default(0) int totalResponseTime,
+    @Default(FuelConsumptionSource.none)
+    FuelConsumptionSource fuelConsumptionSource,
 
     // Sensors
     @Default(0) double xAccData,
@@ -161,6 +183,13 @@ extension LiveDataStateExtension on LiveDataState {
       accelerations: acceleration,
       cumulativeAltitude: tripAltitudeCumulation,
       starts: tripRecord.starts,
+      brakingModerate: tripRecord.brakingModerate,
+      brakingHard: tripRecord.brakingHard,
+      jerkEvents: tripRecord.jerkEvents,
+      speedStdDev: tripRecord.speedStdDev,
+      urbanSeconds: tripRecord.urbanSeconds,
+      suburbanSeconds: tripRecord.suburbanSeconds,
+      highwaySeconds: tripRecord.highwaySeconds,
     );
   }
 
@@ -228,6 +257,9 @@ extension LiveDataStateExtension on LiveDataState {
         return copyWith(pidsChecker: pidsChecker.fifthPidsSupported);
       case Pids.pidsList6:
         return copyWith(pidsChecker: pidsChecker.sixthPidsSupported);
+      // C0 range (C1-E0) has no tracked checker state; ignore gracefully
+      case Pids.pidsList7:
+        return this;
       default:
         throw ArgumentError('Value is not supported: $value');
     }
@@ -248,6 +280,9 @@ extension LiveDataStateExtension on LiveDataState {
         return copyWith(pidsChecker: pidsChecker.fifthPidsReaded);
       case Pids.pidsList6:
         return copyWith(pidsChecker: pidsChecker.sixthPidsReaded);
+      // C0 range (C1-E0) has no tracked checker state; ignore gracefully
+      case Pids.pidsList7:
+        return this;
       default:
         throw ArgumentError('Value is not supported: $value');
     }

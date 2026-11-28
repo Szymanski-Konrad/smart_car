@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/resources/pids.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_cubit.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_state.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
-import 'package:smart_car/utils/list_extension.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/resources/pids.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_cubit.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_state.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/utils/list_extension.dart';
 
 class AllPidsTab extends StatelessWidget {
   const AllPidsTab({super.key});
@@ -14,6 +14,7 @@ class AllPidsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<LiveDataCubit, LiveDataState>(
       bloc: GlobalBlocs.liveData,
+      buildWhen: (p, n) => p.supportedPids.length != n.supportedPids.length,
       builder: (context, state) {
         final cubit = GlobalBlocs.liveData;
         final pids = List<String>.from(state.supportedPids)..sort();
@@ -54,7 +55,7 @@ class AllPidsTab extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: ListTile(
-                        dense: true,
+                        dense: false,
                         title: Text(
                           '$fullPid  •  $description',
                           maxLines: 2,
@@ -65,7 +66,7 @@ class AllPidsTab extends StatelessWidget {
                             : Text(reactionTime),
                         trailing: Text(
                           valueText,
-                          style: Theme.of(context).textTheme.titleMedium
+                          style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                       ),

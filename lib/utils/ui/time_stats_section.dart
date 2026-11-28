@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/utils/info_tile_data.dart';
-import 'package:smart_car/utils/ui/info_tile.dart';
+import 'package:smart_car_old/utils/info_tile_data.dart';
+import 'package:smart_car_old/utils/ui/info_tile.dart';
 
 class TimeStatsSection extends StatelessWidget {
   const TimeStatsSection({
