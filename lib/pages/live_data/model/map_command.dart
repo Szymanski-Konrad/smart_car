@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
-import 'package:smart_car/utils/fuel_helper.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/utils/fuel_helper.dart';
 
 class MapCommand extends VisibleObdCommand {
   MapCommand() : super('010B', min: 0, max: 255, prio: 0, enableHistory: true);

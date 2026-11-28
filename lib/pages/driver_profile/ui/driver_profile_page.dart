@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:smart_car/app/blocs/driver_profile_cubit.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/features/driver_profile/driver_profile.dart';
+import 'package:smart_car_old/app/blocs/driver_profile_cubit.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/features/driver_profile/driver_profile.dart';
 
 class DriverProfilePage extends StatelessWidget {
   const DriverProfilePage({super.key});

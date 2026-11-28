@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/app/resources/color_palette.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/obd_command.dart';
+import 'package:smart_car_old/app/resources/color_palette.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/obd_command.dart';
 
 abstract class VisibleObdCommand extends ObdCommand {
   VisibleObdCommand(

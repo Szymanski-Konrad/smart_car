@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:smart_car/models/gas_stations/fuel_info.dart';
-import 'package:smart_car/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/models/gas_stations/fuel_info.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
 
 part 'station_details_state.freezed.dart';
 

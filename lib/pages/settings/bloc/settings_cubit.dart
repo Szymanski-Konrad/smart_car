@@ -6,16 +6,17 @@ import 'package:csv/csv.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bluetooth_classic_serial/flutter_bluetooth_classic.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/repositories/storage.dart';
-import 'package:smart_car/app/resources/constants.dart';
-import 'package:smart_car/models/fuel_logs/fuel_log.dart';
-import 'package:smart_car/models/gas_stations/gas_station.dart';
-import 'package:smart_car/models/settings.dart';
-import 'package:smart_car/models/statistics.dart';
-import 'package:smart_car/pages/settings/bloc/settings_state.dart';
-import 'package:smart_car/services/firestore_handler.dart';
-import 'package:smart_car/utils/logger.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/repositories/storage.dart';
+import 'package:smart_car_old/app/resources/constants.dart';
+import 'package:smart_car_old/models/fuel_logs/fuel_log.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/models/settings.dart';
+import 'package:smart_car_old/pages/settings/bloc/settings_deserializer.dart';
+import 'package:smart_car_old/pages/settings/bloc/settings_state.dart';
+import 'package:smart_car_old/services/local_data_store.dart';
+import 'package:smart_car_old/utils/logger.dart';
+import 'package:smart_car_old/utils/obd_line_ending.dart';
 import 'package:uuid/uuid.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
@@ -24,36 +25,27 @@ class SettingsCubit extends Cubit<SettingsState> {
   Timer? saveTimer;
 
   Future<void> loadSettings() async {
-    final settingsJson = await Storage.getSettingsJson();
-    Settings settings = const Settings();
+    final settings = SettingsDeserializer.parseSettings(
+      await Storage.getSettingsJson(),
+      localFiles: Constants.localFiles,
+      onError: Logger.logToFile,
+    );
 
-    if (settingsJson != null && settingsJson.isNotEmpty) {
-      try {
-        settings = Settings.fromJson(jsonDecode(settingsJson));
-      } catch (e) {
-        Logger.logToFile(
-          'SettingsCubit.loadSettings: invalid settings JSON: $e',
-        );
-      }
-    }
+    final stats = SettingsDeserializer.parseStatistics(
+      await Storage.getStatisticsJson(),
+      onError: Logger.logToFile,
+    );
 
-    if (!Constants.localFiles.contains(settings.selectedJson)) {
-      settings = settings.copyWith(selectedJson: Constants.localFiles.first);
-    }
-
-    final statsJson = await Storage.getStatisticsJson();
-    Statistics stats = const Statistics();
-    if (statsJson != null && statsJson.isNotEmpty) {
-      try {
-        stats = Statistics.fromJson(jsonDecode(statsJson));
-      } catch (e) {
-        Logger.logToFile(
-          'SettingsCubit.loadSettings: invalid statistics JSON: $e',
-        );
-      }
-    }
-
+    ObdLineEndingSettings.current = settings.obdLineEnding;
     emit(state.copyWith(settings: settings, stats: stats));
+  }
+
+  void updateObdLineEnding(ObdLineEnding value) {
+    ObdLineEndingSettings.current = value;
+    emit(
+      state.copyWith(settings: state.settings.copyWith(obdLineEnding: value)),
+    );
+    startTimer();
   }
 
   Future<void> saveSettings() async {
@@ -63,7 +55,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   Future<void> saveStats() async {
-    final json = jsonEncode(state.stats);
+    final json = jsonEncode(state.stats.toJson());
     await Storage.updateStatistics(json);
   }
 
@@ -143,7 +135,7 @@ class SettingsCubit extends Cubit<SettingsState> {
         vin: GlobalBlocs.settings.state.vin,
       );
       fuelLogs.add(fuelLog);
-      await FirestoreHandler.saveFuelLog(fuelLog);
+      await LocalDataStore.saveFuelLog(fuelLog);
     }
   }
 
@@ -195,7 +187,9 @@ class SettingsCubit extends Cubit<SettingsState> {
   void updateRefuelingConsumption(double consumption) async {
     emit(
       state.copyWith(
-        stats: state.stats.copyWith(refuelingConsumption: consumption),
+        stats: state.stats.copyWith(
+          refuelingConsumption: consumption.isNaN ? 0.0 : consumption,
+        ),
       ),
     );
 

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/app/navigation/routes.dart';
-import 'package:smart_car/features/trip_analysis/trip_analysis.dart';
-import 'package:smart_car/models/trip_summary/trip_summary.dart';
-import 'package:smart_car/pages/trip_summary/bloc/trip_summary_cubit.dart';
-import 'package:smart_car/pages/trip_summary/bloc/trip_summary_state.dart';
-import 'package:smart_car/utils/scoped_bloc_builder.dart';
-import 'package:smart_car/utils/ui/loading_view.dart';
+import 'package:smart_car_old/app/navigation/routes.dart';
+import 'package:smart_car_old/features/trip_analysis/trip_analysis.dart';
+import 'package:smart_car_old/models/trip_summary/trip_summary.dart';
+import 'package:smart_car_old/pages/trip_summary/bloc/trip_summary_cubit.dart';
+import 'package:smart_car_old/pages/trip_summary/bloc/trip_summary_state.dart';
+import 'package:smart_car_old/utils/scoped_bloc_builder.dart';
+import 'package:smart_car_old/utils/ui/loading_view.dart';
 
 class TripSummaryPage extends StatelessWidget {
   const TripSummaryPage({super.key});

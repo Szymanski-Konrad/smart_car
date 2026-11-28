@@ -7,17 +7,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bluetooth_classic_serial/flutter_bluetooth_classic.dart';
 import 'package:flutter_mailer/flutter_mailer.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/navigation/navigation.dart';
-import 'package:smart_car/app/navigation/routes.dart';
-import 'package:smart_car/app/resources/strings.dart';
-import 'package:smart_car/models/settings.dart';
-import 'package:smart_car/models/statistics.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_cubit.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_state.dart';
-import 'package:smart_car/pages/live_data/ui/live_data_page.dart';
-import 'package:smart_car/pages/settings/bloc/settings_cubit.dart';
-import 'package:smart_car/pages/settings/bloc/settings_state.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/navigation/navigation.dart';
+import 'package:smart_car_old/app/navigation/routes.dart';
+import 'package:smart_car_old/app/resources/strings.dart';
+import 'package:smart_car_old/models/settings.dart';
+import 'package:smart_car_old/models/statistics.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_cubit.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_state.dart';
+import 'package:smart_car_old/pages/live_data/ui/live_data_page.dart';
+import 'package:smart_car_old/pages/settings/bloc/settings_cubit.dart';
+import 'package:smart_car_old/pages/settings/bloc/settings_state.dart';
+import 'package:smart_car_old/services/obd_auto_service.dart';
 
 class App extends StatefulWidget {
   const App({super.key});
@@ -80,8 +81,51 @@ class _AppState extends State<App> {
     // and connect immediately (also works when app was killed).
     if (Platform.isAndroid) {
       _checkAutoConnectIntent();
+      _setupAutoMode();
     }
   }
+
+  /// One-time setup: ask for the permissions required by the always-on native
+  /// recorder and register the driving-detection receiver. After this succeeds
+  /// the native service owns the OBD socket, so Flutter must not open a second
+  /// connection from [_tryAutoConnect].
+  Future<void> _setupAutoMode() async {
+    final permissions = await ObdAutoService.ensurePermissions();
+    if (!permissions.allGranted) return;
+    await ObdAutoService.enableDrivingDetection();
+
+    // Ask once per app run. Android can otherwise kill the service while the
+    // phone lies locked in a pocket, which defeats automatic recording.
+    if (permissions.needsBatteryExemption && !_batteryPromptShown) {
+      _batteryPromptShown = true;
+      if (!mounted) return;
+      final request = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Rejestracja w tle'),
+          content: const Text(
+            'Aby przejazdy były nagrywane automatycznie, wyłącz optymalizację '
+            'baterii dla Smart Car. System zapyta o zgodę w następnym oknie.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Później'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Wyłącz'),
+            ),
+          ],
+        ),
+      );
+      if (request == true && mounted) {
+        await ObdAutoService.requestBatteryExemption();
+      }
+    }
+  }
+
+  bool _batteryPromptShown = false;
 
   @override
   void dispose() {
@@ -121,9 +165,16 @@ class _AppState extends State<App> {
     );
   }
 
-  void _tryAutoConnect() {
+  Future<void> _tryAutoConnect() async {
     if (_autoConnectPending) return;
     if (!_bluetoothState.isEnabled) return;
+
+    // The native service already owns the connection when auto mode is on.
+    if (ObdAutoService.autoModeEnabled ||
+        await ObdAutoService.isServiceRunning()) {
+      _autoConnectTimer?.cancel();
+      return;
+    }
 
     // Already running a trip (including local mode) — stop loop
     if (GlobalBlocs.liveData.isAlreadyConnected ||
@@ -954,7 +1005,7 @@ class _PulsingDotState extends State<_PulsingDot>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _anim,
-      builder: (_, __) => Opacity(
+      builder: (_, _) => Opacity(
         opacity: _anim.value,
         child: Container(
           width: 10,

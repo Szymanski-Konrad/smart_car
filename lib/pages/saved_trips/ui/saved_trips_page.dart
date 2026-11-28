@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/navigation/navigation.dart';
-import 'package:smart_car/app/navigation/routes.dart';
-import 'package:smart_car/models/settings.dart';
-import 'package:smart_car/pages/live_data/ui/live_data_page.dart';
-import 'package:smart_car/pages/settings/bloc/settings_cubit.dart';
-import 'package:smart_car/services/trip_storage.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/navigation/navigation.dart';
+import 'package:smart_car_old/app/navigation/routes.dart';
+import 'package:smart_car_old/models/settings.dart';
+import 'package:smart_car_old/pages/live_data/ui/live_data_page.dart';
+import 'package:smart_car_old/pages/settings/bloc/settings_cubit.dart';
+import 'package:smart_car_old/services/trip_storage.dart';
 
 class SavedTripsPage extends StatefulWidget {
   const SavedTripsPage({super.key});

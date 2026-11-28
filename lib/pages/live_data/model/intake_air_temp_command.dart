@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/temp_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/temp_obd_command.dart';
 
 class IntakeAirTempCommand extends TempObdCommand {
   IntakeAirTempCommand() : super('010F', min: -40, max: 70, prio: 150);

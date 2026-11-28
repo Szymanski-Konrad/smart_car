@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/app/resources/constants.dart';
+import 'package:smart_car_old/app/resources/constants.dart';
 
 class DirectionTile extends StatelessWidget {
   const DirectionTile({

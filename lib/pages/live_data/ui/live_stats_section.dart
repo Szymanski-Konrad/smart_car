@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/app/resources/strings.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_cubit.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_state.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
-import 'package:smart_car/pages/live_data/model/fuel_system_status_command.dart';
-import 'package:smart_car/pages/live_data/ui/direction_tile.dart';
-import 'package:smart_car/pages/live_data/ui/live_data_tile.dart';
-import 'package:smart_car/utils/list_extension.dart';
+import 'package:smart_car_old/app/resources/strings.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_cubit.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_state.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/fuel_system_status_command.dart';
+import 'package:smart_car_old/pages/live_data/ui/direction_tile.dart';
+import 'package:smart_car_old/pages/live_data/ui/live_data_tile.dart';
+import 'package:smart_car_old/utils/list_extension.dart';
 
 class LiveStatsSection extends StatelessWidget {
   const LiveStatsSection({super.key, required this.state, required this.cubit});

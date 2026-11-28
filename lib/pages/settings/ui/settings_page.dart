@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bluetooth_classic_serial/flutter_bluetooth_classic.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/navigation/navigation.dart';
-import 'package:smart_car/app/navigation/routes.dart';
-import 'package:smart_car/app/resources/constants.dart';
-import 'package:smart_car/app/resources/strings.dart';
-import 'package:smart_car/models/settings.dart';
-import 'package:smart_car/pages/live_data/ui/live_data_page.dart';
-import 'package:smart_car/pages/settings/bloc/settings_cubit.dart';
-import 'package:smart_car/pages/settings/bloc/settings_state.dart';
-import 'package:smart_car/utils/validators.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/navigation/navigation.dart';
+import 'package:smart_car_old/app/navigation/routes.dart';
+import 'package:smart_car_old/app/resources/constants.dart';
+import 'package:smart_car_old/app/resources/strings.dart';
+import 'package:smart_car_old/models/settings.dart';
+import 'package:smart_car_old/pages/live_data/ui/live_data_page.dart';
+import 'package:smart_car_old/pages/settings/bloc/settings_cubit.dart';
+import 'package:smart_car_old/pages/settings/bloc/settings_state.dart';
+import 'package:smart_car_old/pages/settings/ui/raw_obd_capture_section.dart';
+import 'package:smart_car_old/utils/obd_line_ending.dart';
+import 'package:smart_car_old/utils/ui/bluetooth_log_view.dart';
+import 'package:smart_car_old/utils/validators.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -53,6 +56,30 @@ class _SettingsBody extends StatelessWidget {
         _SectionHeader(title: 'Urządzenie OBD II'),
         _SettingsCard(
           children: [_DeviceTile(state: state, cubit: cubit)],
+        ),
+        const SizedBox(height: 18),
+
+        // ── Diagnostyka / surowe ramki ──────────────────────────────────
+        const _SectionHeader(title: 'Diagnostyka'),
+        _ObdLineEndingSection(state: state, cubit: cubit),
+        const SizedBox(height: 10),
+        const RawObdCaptureSection(),
+        const SizedBox(height: 18),
+
+        // ── Logi komunikacji Bluetooth ───────────────────────────────────
+        _SectionHeader(title: 'Logi komunikacji Bluetooth'),
+        _SettingsCard(
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: BluetoothLogControls(),
+            ),
+            const SizedBox(
+              height: 400,
+              child: BluetoothLogView(),
+            ),
+            const SizedBox(height: 8),
+          ],
         ),
         const SizedBox(height: 18),
 
@@ -502,6 +529,45 @@ class _SettingsTextFieldState extends State<SettingsTextField> {
       validator: widget.validator ?? Validators.positiveNumberValidator,
       onChanged: widget.onEdit,
       autovalidateMode: AutovalidateMode.onUserInteraction,
+    );
+  }
+}
+
+class _ObdLineEndingSection extends StatelessWidget {
+  const _ObdLineEndingSection({required this.state, required this.cubit});
+
+  final SettingsState state;
+  final SettingsCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SettingsCard(
+      children: [
+        RadioGroup<ObdLineEnding>(
+          groupValue: state.settings.obdLineEnding,
+          onChanged: (value) {
+            if (value != null) cubit.updateObdLineEnding(value);
+          },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: Text(
+                  'Zakończenie linii komendy OBD',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+              for (final ending in ObdLineEnding.values)
+                ListTile(
+                  title: Text(ending.label),
+                  subtitle: Text(ending.description),
+                  leading: Radio<ObdLineEnding>(value: ending),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

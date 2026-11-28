@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/models/gas_stations/gas_station.dart';
-import 'package:smart_car/pages/fuel_stations/bloc/fuel_stations_cubit.dart';
-import 'package:smart_car/pages/fuel_stations/bloc/fuel_stations_state.dart';
-import 'package:smart_car/pages/fuel_stations/ui/fuel_stations_map.dart';
-import 'package:smart_car/utils/scoped_bloc_builder.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/pages/fuel_stations/bloc/fuel_stations_cubit.dart';
+import 'package:smart_car_old/pages/fuel_stations/bloc/fuel_stations_state.dart';
+import 'package:smart_car_old/pages/fuel_stations/ui/fuel_stations_map.dart';
+import 'package:smart_car_old/utils/scoped_bloc_builder.dart';
 
 class FuelStationsPage extends StatelessWidget {
   const FuelStationsPage({super.key});

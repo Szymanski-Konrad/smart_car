@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/models/gas_stations/fuel_info.dart';
-import 'package:smart_car/models/gas_stations/gas_station.dart';
-import 'package:smart_car/pages/station_details/bloc/station_details_cubit.dart';
-import 'package:smart_car/pages/station_details/bloc/station_details_state.dart';
-import 'package:smart_car/utils/route_argument.dart';
-import 'package:smart_car/utils/scoped_bloc_builder.dart';
-import 'package:smart_car/utils/ui/fuel_price_card.dart';
-import 'package:smart_car/utils/ui/fuel_type_helpers.dart';
+import 'package:smart_car_old/models/gas_stations/fuel_info.dart';
+import 'package:smart_car_old/models/gas_stations/gas_station.dart';
+import 'package:smart_car_old/pages/station_details/bloc/station_details_cubit.dart';
+import 'package:smart_car_old/pages/station_details/bloc/station_details_state.dart';
+import 'package:smart_car_old/utils/route_argument.dart';
+import 'package:smart_car_old/utils/scoped_bloc_builder.dart';
+import 'package:smart_car_old/utils/ui/fuel_price_card.dart';
+import 'package:smart_car_old/utils/ui/fuel_type_helpers.dart';
 
 class StationDetailsPageArguments {
   StationDetailsPageArguments({required this.station});

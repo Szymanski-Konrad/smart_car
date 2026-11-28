@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_car/services/data_logger.dart';
+import 'package:smart_car_old/services/data_logger.dart';
 
 /// Strona do przeglądania zalogowanych sesji danych OBD
 class DataLogsPage extends StatefulWidget {

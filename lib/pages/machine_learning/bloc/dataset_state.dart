@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:smart_car/features/trip_score/trip_dataset_model.dart';
+import 'package:smart_car_old/features/trip_score/trip_dataset_model.dart';
 
 part 'dataset_state.freezed.dart';
 

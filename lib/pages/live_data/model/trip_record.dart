@@ -1,15 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/resources/constants.dart';
-import 'package:smart_car/app/resources/strings.dart';
-import 'package:smart_car/models/statistics.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_state.dart';
-import 'package:smart_car/pages/live_data/model/fuel_system_status_command.dart';
-import 'package:smart_car/utils/date_extension.dart';
-import 'package:smart_car/utils/fuel_helper.dart';
-import 'package:smart_car/utils/info_tile_data.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/resources/constants.dart';
+import 'package:smart_car_old/app/resources/strings.dart';
+import 'package:smart_car_old/models/statistics.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_state.dart';
+import 'package:smart_car_old/pages/live_data/model/fuel_system_status_command.dart';
+import 'package:smart_car_old/utils/date_extension.dart';
+import 'package:smart_car_old/utils/fuel_helper.dart';
+import 'package:smart_car_old/utils/info_tile_data.dart';
 
 part 'trip_record.freezed.dart';
 

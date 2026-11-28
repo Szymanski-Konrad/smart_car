@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/resources/pids.dart';
-import 'package:smart_car/app/resources/strings.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_cubit.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_state.dart';
-import 'package:smart_car/pages/live_data/ui/all_pids_tab.dart';
-import 'package:smart_car/pages/live_data/ui/charts_tab.dart';
-import 'package:smart_car/pages/live_data/ui/live_trip_preview_tab.dart';
-import 'package:smart_car/utils/route_argument.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/resources/pids.dart';
+import 'package:smart_car_old/app/resources/strings.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_cubit.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_state.dart';
+import 'package:smart_car_old/pages/live_data/ui/all_pids_tab.dart';
+import 'package:smart_car_old/pages/live_data/ui/bluetooth_logs_tab.dart';
+import 'package:smart_car_old/pages/live_data/ui/charts_tab.dart';
+import 'package:smart_car_old/pages/live_data/ui/live_trip_preview_tab.dart';
+import 'package:smart_car_old/utils/route_argument.dart';
 
 class LiveDataPageArguments {
   LiveDataPageArguments({this.isLocalMode = false});
@@ -77,7 +78,7 @@ class LiveDataPage extends StatelessWidget
 
                   body: SafeArea(
                     child: DefaultTabController(
-                      length: 3,
+                      length: 4,
                       child: Column(
                         children: [
                           const TabBar(
@@ -95,6 +96,10 @@ class LiveDataPage extends StatelessWidget
                                 icon: Icon(Icons.list, size: 22),
                                 text: 'PIDs',
                               ),
+                              Tab(
+                                icon: Icon(Icons.terminal, size: 22),
+                                text: 'Logi',
+                              ),
                             ],
                           ),
                           Expanded(
@@ -103,6 +108,7 @@ class LiveDataPage extends StatelessWidget
                                 const LiveTripPreviewTab(),
                                 const ChartsTab(),
                                 const AllPidsTab(),
+                                const BluetoothLogsTab(),
                               ],
                             ),
                           ),

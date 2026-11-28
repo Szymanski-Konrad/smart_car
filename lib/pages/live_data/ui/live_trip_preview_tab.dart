@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/resources/pids.dart';
-import 'package:smart_car/features/trip_analysis/driving_style_scorer.dart';
-import 'package:smart_car/models/commands/transmission_actual_gear_command.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_cubit.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_state.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/visible_obd_command.dart';
-import 'package:smart_car/pages/live_data/model/trip_record.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/resources/pids.dart';
+import 'package:smart_car_old/features/trip_analysis/driving_style_scorer.dart';
+import 'package:smart_car_old/models/commands/transmission_actual_gear_command.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_cubit.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_state.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/visible_obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/trip_record.dart';
 
 // ─── Dashboard grid config ────────────────────────────────────────────────────
 
@@ -56,11 +56,12 @@ class _LiveTripPreviewTabState extends State<LiveTripPreviewTab> {
   void initState() {
     super.initState();
     DashConfig.load().then((c) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _config = c;
           _configLoaded = true;
         });
+      }
     });
   }
 

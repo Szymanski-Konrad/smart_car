@@ -1,22 +1,20 @@
 import 'dart:async';
 
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_logs/flutter_logs.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/navigation/navigator.dart';
-import 'package:smart_car/app/resources/app_theme.dart';
-import 'package:smart_car/features/alert_center/alert_center.dart';
-import 'package:smart_car/utils/logger.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/navigation/navigator.dart';
+import 'package:smart_car_old/app/resources/app_theme.dart';
+import 'package:smart_car_old/features/alert_center/alert_center.dart';
+import 'package:smart_car_old/services/bluetooth_debug_logger.dart';
+import 'package:smart_car_old/utils/logger.dart';
 
 Future<void> main() async {
   runZonedGuarded<Future<void>>(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
-
-      await Firebase.initializeApp();
 
       final appKey = GlobalKey();
       AlertCenter.initialize(globalKey: appKey);
@@ -42,6 +40,8 @@ Future<void> main() async {
         debugFileOperations: true,
         isDebuggable: true,
       );
+
+      await BluetoothDebugLogger.instance.init();
       runApp(_App(appKey: appKey));
     },
     ((error, stack) async {

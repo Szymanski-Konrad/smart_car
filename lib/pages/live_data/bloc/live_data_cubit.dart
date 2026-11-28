@@ -10,51 +10,57 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:location/location.dart';
 import 'package:ml_algo/ml_algo.dart';
 import 'package:ml_dataframe/ml_dataframe.dart';
-import 'package:smart_car/app/blocs/global_bloc.dart';
-import 'package:smart_car/app/navigation/navigation.dart';
-import 'package:smart_car/app/resources/alerts.dart';
-import 'package:smart_car/app/resources/constants.dart';
-import 'package:smart_car/app/resources/pids.dart';
-import 'package:smart_car/app/resources/strings.dart';
-import 'package:smart_car/features/alert_center/alert_center.dart';
-import 'package:smart_car/features/trip_score/trip_dataset_model.dart';
-import 'package:smart_car/features/driver_profile/driver_profile.dart';
-import 'package:smart_car/features/trip_analysis/driving_style_scorer.dart';
-import 'package:smart_car/features/trip_analysis/insight_engine.dart';
-import 'package:smart_car/features/trip_analysis/route_classifier.dart';
-import 'package:smart_car/features/trip_analysis/trip_analysis.dart';
-import 'package:smart_car/features/mode22_scanner/mode22_scan_cubit.dart';
-import 'package:smart_car/models/commands/mode22/mode22_obd_command.dart';
-import 'package:smart_car/models/settings.dart';
-import 'package:smart_car/models/trip_score_model.dart';
-import 'package:smart_car/models/trip_summary/trip_summary.dart';
-import 'package:smart_car/pages/live_data/bloc/live_data_state.dart';
-import 'package:smart_car/pages/live_data/model/abstract_commands/obd_command.dart';
-import 'package:smart_car/pages/live_data/model/battery_voltage_command.dart';
-import 'package:smart_car/pages/live_data/model/commands/check_commands/check_pids_command.dart';
-import 'package:smart_car/pages/live_data/model/commands/check_commands/vin_command.dart';
-import 'package:smart_car/pages/live_data/model/commands/pids_checker.dart';
-import 'package:smart_car/pages/live_data/model/engine_load_command.dart';
-import 'package:smart_car/pages/live_data/model/fuel_level_command.dart';
-import 'package:smart_car/pages/live_data/model/fuel_system_status_command.dart';
-import 'package:smart_car/models/commands/engine_fuel_rate_command.dart';
-import 'package:smart_car/pages/live_data/model/maf_command.dart';
-import 'package:smart_car/pages/live_data/model/map_command.dart';
-import 'package:smart_car/pages/live_data/model/rpm_command.dart';
-import 'package:smart_car/pages/live_data/model/speed_command.dart';
-import 'package:smart_car/pages/live_data/model/test_data/test_command.dart';
-import 'package:smart_car/pages/live_data/model/trip_record.dart';
-import 'package:smart_car/services/android_auto_service.dart';
-import 'package:smart_car/services/data_logger.dart';
-import 'package:smart_car/services/firestore_handler.dart';
-import 'package:smart_car/services/trip_storage.dart';
-import 'package:smart_car/utils/bt_connection.dart';
-import 'package:smart_car/utils/list_extension.dart';
-import 'package:smart_car/utils/location_helper.dart';
-import 'package:smart_car/utils/logger.dart';
-import 'package:smart_car/utils/obd_commands_extensions.dart';
-import 'package:smart_car/utils/sensors_helper.dart';
-import 'package:smart_car/utils/trip_files.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/navigation/navigation.dart';
+import 'package:smart_car_old/app/resources/alerts.dart';
+import 'package:smart_car_old/app/resources/constants.dart';
+import 'package:smart_car_old/app/resources/pids.dart';
+import 'package:smart_car_old/app/resources/strings.dart';
+import 'package:smart_car_old/features/alert_center/alert_center.dart';
+import 'package:smart_car_old/features/trip_score/trip_dataset_model.dart';
+import 'package:smart_car_old/features/driver_profile/driver_profile.dart';
+import 'package:smart_car_old/features/trip_analysis/driving_style_scorer.dart';
+import 'package:smart_car_old/features/trip_analysis/insight_engine.dart';
+import 'package:smart_car_old/features/trip_analysis/route_classifier.dart';
+import 'package:smart_car_old/features/trip_analysis/trip_analysis.dart';
+import 'package:smart_car_old/features/mode22_scanner/mode22_scan_cubit.dart';
+import 'package:smart_car_old/models/commands/mode22/mode22_obd_command.dart';
+import 'package:smart_car_old/models/settings.dart';
+import 'package:smart_car_old/models/trip_score_model.dart';
+import 'package:smart_car_old/models/trip_summary/trip_summary.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_state.dart';
+import 'package:smart_car_old/pages/live_data/domain/auto_event_coordinator.dart';
+import 'package:smart_car_old/pages/live_data/domain/command_send_error_policy.dart';
+import 'package:smart_car_old/pages/live_data/domain/connection_lifecycle.dart';
+import 'package:smart_car_old/pages/live_data/domain/connection_side_effects.dart';
+import 'package:smart_car_old/pages/live_data/model/abstract_commands/obd_command.dart';
+import 'package:smart_car_old/pages/live_data/model/battery_voltage_command.dart';
+import 'package:smart_car_old/pages/live_data/model/commands/check_commands/check_pids_command.dart';
+import 'package:smart_car_old/pages/live_data/model/commands/check_commands/vin_command.dart';
+import 'package:smart_car_old/pages/live_data/model/commands/pids_checker.dart';
+import 'package:smart_car_old/pages/live_data/model/engine_load_command.dart';
+import 'package:smart_car_old/pages/live_data/model/fuel_level_command.dart';
+import 'package:smart_car_old/pages/live_data/model/fuel_system_status_command.dart';
+import 'package:smart_car_old/models/commands/engine_fuel_rate_command.dart';
+import 'package:smart_car_old/pages/live_data/model/maf_command.dart';
+import 'package:smart_car_old/pages/live_data/model/map_command.dart';
+import 'package:smart_car_old/pages/live_data/model/rpm_command.dart';
+import 'package:smart_car_old/pages/live_data/model/speed_command.dart';
+import 'package:smart_car_old/pages/live_data/model/test_data/test_command.dart';
+import 'package:smart_car_old/pages/live_data/model/trip_record.dart';
+import 'package:smart_car_old/services/android_auto_service.dart';
+import 'package:smart_car_old/services/bluetooth_debug_logger.dart';
+import 'package:smart_car_old/services/data_logger.dart';
+import 'package:smart_car_old/services/local_data_store.dart';
+import 'package:smart_car_old/services/obd_auto_service.dart';
+import 'package:smart_car_old/services/trip_storage.dart';
+import 'package:smart_car_old/utils/bt_connection.dart';
+import 'package:smart_car_old/utils/list_extension.dart';
+import 'package:smart_car_old/utils/location_helper.dart';
+import 'package:smart_car_old/utils/logger.dart';
+import 'package:smart_car_old/utils/obd_commands_extensions.dart';
+import 'package:smart_car_old/utils/sensors_helper.dart';
+import 'package:smart_car_old/utils/trip_files.dart';
 import 'package:uuid/uuid.dart';
 
 class LiveDataCubit extends Cubit<LiveDataState> {
@@ -63,7 +69,9 @@ class LiveDataCubit extends Cubit<LiveDataState> {
     String? localFile,
     required double fuelPrice,
     required double tankSize,
-  }) : super(
+    ConnectionSideEffects connectionSideEffects = const ConnectionSideEffects(),
+  }) : _connectionSideEffects = connectionSideEffects,
+       super(
          LiveDataState.init(
            localFile: localFile,
            fuelPrice: fuelPrice,
@@ -73,6 +81,7 @@ class LiveDataCubit extends Cubit<LiveDataState> {
     initialize();
   }
 
+  final ConnectionSideEffects _connectionSideEffects;
   String? address;
   double? replayRpm;
   int _commandIndex = 0;
@@ -116,6 +125,7 @@ class LiveDataCubit extends Cubit<LiveDataState> {
   StreamSubscription<GyroscopeEvent>? _gyroSubsription;
   StreamSubscription<BarometerEvent>? _barometerSubscription;
   StreamSubscription<String>? _autoEventSub;
+  StreamSubscription<Map<String, dynamic>>? _nativeObdSub;
   Timer? _everySecondTimer;
   Timer? _everyMinuteTimer;
   final doubleRE = RegExp(r"-?(?:\d*\.)?\d+(?:[eE][+-]?\d+)?");
@@ -130,20 +140,180 @@ class LiveDataCubit extends Cubit<LiveDataState> {
 
     // Listen for events triggered from Android Auto UI.
     _autoEventSub = AndroidAutoService.autoEventStream.listen((event) {
-      if (event == 'connect' && !state.isRunning) {
-        if (address != null) {
+      final decision = AutoEventCoordinator.decide(
+        event: event,
+        isRunning: state.isRunning,
+        hasAddress: address != null,
+      );
+
+      switch (decision.action) {
+        case AutoEventAction.none:
+          return;
+        case AutoEventAction.initConnection:
           init();
-        } else {
-          // No device paired — tell the user to configure one in the phone app
+        case AutoEventAction.showConnectionError:
           AndroidAutoService.updateCarData(
-            connectionError:
-                'No OBD device paired. Open Smart Car on your phone and select a Bluetooth adapter.',
+            connectionError: decision.connectionError,
           );
-        }
-      } else if (event == 'start_trip' && address != null && !state.isRunning) {
-        init();
       }
     });
+
+    // Snapshots from the native always-on recorder. The service owns the OBD
+    // socket while the phone is in the pocket; we only mirror the data here.
+    _nativeObdSub = ObdAutoService.snapshots.listen(_onNativeObdEvent);
+  }
+
+  /// Handles events emitted by [ObdAutoService] (connected / snapshot /
+  /// tripEnded / error).
+  void _onNativeObdEvent(Map<String, dynamic> event) {
+    if (isClosed) return;
+    final type = event['type'] as String?;
+    final data = event['data'];
+
+    switch (type) {
+      case 'connected':
+        address ??= event['deviceAddress'] as String?;
+        emit(
+          state.copyWith(
+            isConnecting: false,
+            isConnectingError: false,
+            isRunning: true,
+          ),
+        );
+      case 'snapshot':
+        if (data is Map) {
+          _applyNativeSnapshot(Map<String, dynamic>.from(data));
+        }
+      case 'tripEnded':
+        unawaited(_onNativeTripEnded(event));
+      case 'error':
+        emit(state.copyWith(isConnectingError: true));
+      default:
+        break;
+    }
+  }
+
+  /// Mirrors a native snapshot into the Flutter trip state and Android Auto.
+  void _applyNativeSnapshot(Map<String, dynamic> data) {
+    if (isClosed) return;
+    final speed =
+        (data['speed'] as num?)?.toInt() ??
+        (ObdAutoService.lastSnapshot?['speed'] as num?)?.toInt() ??
+        0;
+    final rpm = (data['rpm'] as num?)?.toInt() ?? 0;
+    final fuelLevel = (data['fuelLevel'] as num?)?.toDouble() ?? -1.0;
+    final startFuel = (data['startFuelLvl'] as num?)?.toDouble() ?? -1.0;
+    final distance = (data['distance'] as num?)?.toDouble() ?? 0.0;
+    final usedFuel = (data['usedFuel'] as num?)?.toDouble() ?? 0.0;
+    final idleUsedFuel = (data['idleUsedFuel'] as num?)?.toDouble() ?? 0.0;
+    final instFuel = (data['instFuelConsumption'] as num?)?.toDouble() ?? 0.0;
+    final avgFuel = (data['avgFuelConsumption'] as num?)?.toDouble() ?? 0.0;
+    final tripSeconds = (data['tripSeconds'] as num?)?.toInt() ?? 0;
+    final idleTripSeconds = (data['idleTripSeconds'] as num?)?.toInt() ?? 0;
+    final urbanSeconds = (data['urbanSeconds'] as num?)?.toInt() ?? 0;
+    final suburbanSeconds = (data['suburbanSeconds'] as num?)?.toInt() ?? 0;
+    final highwaySeconds = (data['highwaySeconds'] as num?)?.toInt() ?? 0;
+
+    final statusName = data['status'] as String?;
+    final fuelStatus = statusName == null
+        ? null
+        : FuelSystemStatus.values.asNameMap()[statusName];
+
+    final speedForStatus = speed > -1 ? speed : 0;
+    TripStatus? tripStatus;
+    final tripStatusName = data['tripStatus'] as String?;
+    if (tripStatusName != null) {
+      tripStatus = TripStatus.values.asNameMap()[tripStatusName];
+    }
+    tripStatus ??= speedForStatus <= 0
+        ? TripStatus.idle
+        : (fuelStatus == FuelSystemStatus.fuelCut
+              ? TripStatus.savingFuel
+              : TripStatus.driving);
+
+    address ??= ObdAutoService.lastDeviceAddress;
+    final record = state.tripRecord.copyWith(
+      startFuelLvl: startFuel >= 0 ? startFuel : state.tripRecord.startFuelLvl,
+      currentFuelLvl: fuelLevel >= 0
+          ? fuelLevel
+          : state.tripRecord.currentFuelLvl,
+      instFuelConsumption: instFuel,
+      usedFuel: usedFuel,
+      idleUsedFuel: idleUsedFuel,
+      distance: distance,
+      currentSpeed: speed,
+      tripStatus: tripStatus,
+      idleTripSeconds: idleTripSeconds,
+      tripSeconds: tripSeconds,
+      urbanSeconds: urbanSeconds,
+      suburbanSeconds: suburbanSeconds,
+      highwaySeconds: highwaySeconds,
+    );
+
+    emit(
+      state.copyWith(
+        tripRecord: record,
+        isRunning: true,
+        isConnecting: false,
+        isConnectingError: false,
+        fuelSystemStatus: fuelStatus ?? state.fuelSystemStatus,
+      ),
+    );
+
+    AndroidAutoService.updateCarData(
+      speed: speed,
+      rpm: rpm,
+      fuelLevel: fuelLevel >= 0 ? fuelLevel : null,
+      instFuel: instFuel,
+      avgFuel: avgFuel,
+      tripDistance: distance,
+      isConnected: true,
+    );
+  }
+
+  /// Called when the native service has written the finished trip to disk.
+  Future<void> _onNativeTripEnded(Map<String, dynamic> event) async {
+    emit(state.copyWith(isTripClosing: true));
+
+    final path = event['path'] as String?;
+    if (path != null) {
+      final savedTrip = await TripStorage.instance.loadTrip(path);
+      final snapshots = savedTrip?.obdSnapshots;
+      if (snapshots != null && snapshots.isNotEmpty) {
+        _applyNativeSnapshot(snapshots.last.data);
+      }
+    }
+
+    await DataLogger.instance.stopSession();
+    final hasTrip = state.tripRecord.totalTripSeconds > 30;
+    if (hasTrip) {
+      await LocalDataStore.saveTripDataset(state.datasets);
+      await generateTripSummary();
+    }
+
+    final fuelLevel = state.tripRecord.currentFuelLvl;
+    if (fuelLevel >= 0) {
+      GlobalBlocs.settings.updateLeftFuel(fuelLevel);
+      GlobalBlocs.settings.updateStats(
+        fuelLeft: fuelLevel,
+        distance: state.tripRecord.distance,
+        fuelUsed: state.tripRecord.totalFuelUsed,
+      );
+    }
+
+    address = null;
+    if (!isClosed) {
+      emit(
+        state.copyWith(
+          isRunning: false,
+          isTripEnded: true,
+          isTripClosing: false,
+          isConnecting: false,
+        ),
+      );
+    }
+    // No automatic pop: with auto mode the phone is usually locked in a
+    // pocket, so closing whatever screen happens to be open would be wrong.
   }
 
   KnnRegressor? ecoModel;
@@ -158,6 +328,12 @@ class LiveDataCubit extends Cubit<LiveDataState> {
     required bool isLocalMode,
   }) async {
     if (state.isRunning) return;
+    // While the native recorder owns the socket, just surface its data.
+    if (await ObdAutoService.isServiceRunning()) {
+      address ??= ObdAutoService.lastDeviceAddress ?? newAddress;
+      emit(state.copyWith(isRunning: true, isConnecting: false));
+      return;
+    }
     if (isLocalMode) {
       _everyMinuteTimer?.cancel();
       _everySecondTimer?.cancel();
@@ -201,6 +377,14 @@ class LiveDataCubit extends Cubit<LiveDataState> {
     reset();
     // Signal immediately so the home-screen button disappears at once
     emit(state.copyWith(isTripClosing: true));
+
+    // The native service finalises and saves the trip; its `tripEnded` event
+    // completes the UI flow, so don't run the Flutter motorOff path here.
+    if (await ObdAutoService.isServiceRunning()) {
+      await ObdAutoService.stop();
+      return;
+    }
+
     // immediate: true skips the 5-second goBackWithDelay — pops right away from live-data page
     await motorOff(immediate: true);
     address = null;
@@ -211,28 +395,54 @@ class LiveDataCubit extends Cubit<LiveDataState> {
   /// Called when succesfully connected to OBD
   void _onSuccessfulConnection() {
     emit(state.copyWith(isConnecting: false, isDisconnecting: false));
-    // Clear any prior connection error on the Android Auto screen
-    AndroidAutoService.updateCarData(isConnected: true, connectionError: '');
+    BluetoothDebugLogger.instance.info(
+      'Połączenie nawiązane — inicjalizacja OBD',
+      source: 'OBD',
+    );
+    _connectionSideEffects.handleSuccessfulConnection(
+      updateConnectionStatus: AndroidAutoService.updateCarData,
+    );
     initializeObd();
   }
 
   /// Called when occured some connection error
   void _onConnectionError() {
     // Guard against repeated calls (e.g. burst of NOT_CONNECTED send errors)
-    if (state.isConnectingError || state.isTripClosing) return;
-    emit(state.copyWith(isConnectingError: true));
-    // Tell the Android Auto screen what went wrong
-    AndroidAutoService.updateCarData(
-      isConnected: false,
-      connectionError:
-          'Could not connect to OBD device. Make sure it is powered on and in Bluetooth range.',
-    );
-    if (state.isRunning && !state.isLocalMode) {
-      try {
-        AlertCenter.show(Alerts.tripEndedDisconnected());
-      } catch (_) {}
-      motorOff();
+    if (ConnectionLifecycle.shouldIgnoreConnectionError(
+      isConnectingError: state.isConnectingError,
+      isTripClosing: state.isTripClosing,
+    )) {
+      return;
     }
+    BluetoothDebugLogger.instance.error(
+      'Utrata połączenia z OBD — kończenie przejazdu',
+    );
+    emit(state.copyWith(isConnectingError: true));
+    if (ConnectionLifecycle.shouldStopTripAfterConnectionError(
+      isRunning: state.isRunning,
+      isLocalMode: state.isLocalMode,
+    )) {
+      unawaited(
+        _connectionSideEffects.handleConnectionError(
+          updateConnectionStatus: AndroidAutoService.updateCarData,
+          shouldStopTrip: true,
+          showDisconnectedAlert: () {
+            AlertCenter.show(Alerts.tripEndedDisconnected());
+          },
+          stopTrip: () => motorOff(),
+        ),
+      );
+      return;
+    }
+
+    unawaited(
+      _connectionSideEffects.handleConnectionError(
+        updateConnectionStatus: AndroidAutoService.updateCarData,
+        shouldStopTrip: false,
+        showDisconnectedAlert: () {},
+        stopTrip: () async {},
+      ),
+    );
   }
 
   // Uses buffered sensor values — only emits on threshold crossing, not on every reading
@@ -501,6 +711,10 @@ class LiveDataCubit extends Cubit<LiveDataState> {
   /// Initialize cubit
   void init() async {
     emit(state.copyWith(isConnectingError: false));
+    BluetoothDebugLogger.instance.info(
+      'Rozpoczynanie sesji OBD (tryb ${state.isLocalMode ? 'lokalny' : 'Bluetooth'})',
+      source: 'APP',
+    );
 
     // Start data logging session
     await DataLogger.instance.startSession(
@@ -905,12 +1119,13 @@ class LiveDataCubit extends Cubit<LiveDataState> {
     await BTConnection().sendCommand(
       _command,
       onError: (error) {
-        // NOT_CONNECTED means the BT link dropped — trigger proper disconnect flow
-        if (error.contains('NOT_CONNECTED') ||
-            error.contains('not connected')) {
-          _onConnectionError();
-        } else {
-          _insertError(error);
+        final decision = CommandSendErrorPolicy.decide(error);
+
+        switch (decision.action) {
+          case CommandSendErrorAction.triggerConnectionError:
+            _onConnectionError();
+          case CommandSendErrorAction.logCommandError:
+            _insertError(error);
         }
       },
     );
@@ -950,7 +1165,7 @@ class LiveDataCubit extends Cubit<LiveDataState> {
     await BTConnection().close();
 
     if (state.tripRecord.totalTripSeconds > 30) {
-      await FirestoreHandler.saveTripDataset(state.datasets);
+      await LocalDataStore.saveTripDataset(state.datasets);
       await generateTripSummary();
     }
 
@@ -1078,7 +1293,7 @@ class LiveDataCubit extends Cubit<LiveDataState> {
       vin: GlobalBlocs.settings.state.settings.vin,
       analysis: analysis,
     );
-    await FirestoreHandler.saveTripSummary(tripSummary);
+    await LocalDataStore.saveTripSummary(tripSummary);
 
     // Recompute and persist updated driver profile
     await GlobalBlocs.driverProfile.computeAndSave();
@@ -1456,6 +1671,7 @@ class LiveDataCubit extends Cubit<LiveDataState> {
     final errors = List<String>.from(state.errors);
     errors.add(error);
     Logger.logToFile(error);
+    BluetoothDebugLogger.instance.error(error);
     emit(state.copyWith(errors: errors));
   }
 
@@ -1515,6 +1731,7 @@ class LiveDataCubit extends Cubit<LiveDataState> {
   Future<void> close() async {
     _everySecondTimer?.cancel();
     _everyMinuteTimer?.cancel();
+    await _nativeObdSub?.cancel();
     // await saveCommands();
 
     // Stop data logging if still running
