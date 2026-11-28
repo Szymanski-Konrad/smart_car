@@ -24,7 +24,7 @@
 .flutter-plugins
 .flutter-plugins-dependencies
 .packages
-pubcpec.lock
+pubspec.lock
 .pub-cache/
 .pub/
 /build/
@@ -97,3 +97,5 @@ lib/**/*.freezed.dart
 lib/**/*.g.dart
 lib/generated_plugin_registrant.dart
 android/app/smartcar-keystore.jks
+test/logcat_*.txt
+

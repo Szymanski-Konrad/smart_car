@@ -1,6 +1,6 @@
 {
-    "name": "smart_car",
-    "short_name": "smart_car",
+    "name": "smart_car_old",
+    "short_name": "smart_car_old",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
