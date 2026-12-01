@@ -71,7 +71,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Accept Android licenses
-        action: setup-android@v3
+        uses: setup-android@v3
 
       - name: Authenticate with Firebase using Service Account
         # Aktywuj Service Account z sekretu GitHub
