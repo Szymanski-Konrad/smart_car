@@ -1,0 +1,103 @@
+name: Build and distribute Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    # Service Account credentials are passed as a GitHub secret FIREBASE_SERVICE_ACCOUNT_KEY
+    # The secret should contain the JSON key file from Firebase Console > Project Settings > Service Accounts
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Get current version from pubspec.yaml
+        id: get_version
+        run: |
+          # Extract the build number (after the +)
+          VERSION=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f2)
+          echo "Current build number: $VERSION"
+          # Set a default if empty
+          if [ -z "$VERSION" ]; then
+            VERSION=0
+          fi
+          echo "build_number=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Increment build number
+        run: |
+          # Read current build number
+          CURRENT=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f2)
+          if [ -z "$CURRENT" ]; then
+            CURRENT=0
+          fi
+          # Increment by 1
+          NEW=$((CURRENT + 1))
+          # Extract the version name (before the +)
+          VERSION_NAME=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f1)
+          # Update pubspec.yaml
+          sed -i "s/^version: .*$/version: ${VERSION_NAME}+${NEW}/" pubspec.yaml
+          echo "New version: ${VERSION_NAME}+${NEW}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add pubspec.yaml
+          git commit -m "chore: bump build number to ${NEW}" || echo "No changes to commit"
+
+      - name: Enable Android permissions
+        run: chmod +x gradlew
+
+      - name: Accept Android licenses
+        action: setup-android@v3
+
+      - name: Authenticate with Firebase using Service Account
+        # Aktywuj Service Account z sekretu GitHub
+        run: |
+          echo "${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}" > ~/service_account.json
+          gcloud auth activate-service-account --project=${{ secrets.FIREBASE_PROJECT_ID }} --key-file ~/service_account.json
+          gcloud config set project ${{ secrets.FIREBASE_PROJECT_ID }}
+
+      - name: Build APK
+        # Budujemy APK w trybie release
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Upload to Firebase App Distribution
+        # Używamy Application Default Credentials (ADC) z Service Account
+        # Firebase CLI automatycznie znajdzie klucz w zmiennej GOOGLE_APPLICATION_CREDENTIALS
+        run: |
+          # Ustaw ścieżkę do klucza Service Account
+          export GOOGLE_APPLICATION_CREDENTIALS="$HOME/service_account.json"
+          
+          firebase AppDistribution:distribute build/app.apk \
+            --app "${FIREBASE_APP_ID}" \
+            --testers "${TESTER_GROUPS}" \
+            --release-notes "Automatyczny build nr ${{ steps.get_version.outputs.build_number }}" \
+            --groups "${TESTER_GROUPS}"
+
+      - name: Print build info
+        run: |
+          echo "Wersja aplikacji: $(grep '^version:' pubspec.yaml | sed 's/version: //')"
+          echo "Numer builda: $(grep '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f2)"
