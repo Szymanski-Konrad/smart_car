@@ -67,8 +67,6 @@ jobs:
           git add pubspec.yaml
           git commit -m "chore: bump build number to ${NEW}" || echo "No changes to commit"
 
-      - name: Enable Android permissions
-        run: chmod +x ./android/gradlew
 
       - name: Accept Android licenses
         run: chmod +x $ANDROID_SDK_ROOT/licenses/* 2>/dev/null || true
