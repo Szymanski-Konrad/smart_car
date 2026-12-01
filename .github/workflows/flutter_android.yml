@@ -72,11 +72,9 @@ jobs:
         run: chmod +x $ANDROID_SDK_ROOT/licenses/* 2>/dev/null || true
 
       - name: Authenticate with Firebase using Service Account
-        # Aktywuj Service Account z sekretu GitHub
+        # Aktywuj Service Account z sekretu GitHub (klucz zakodowany base64)
         run: |
-          cat > ~/service_account.json << 'EOF'
-          ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}
-          EOF
+          echo "${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}" | base64 -d > ~/service_account.json
           gcloud auth activate-service-account --project=${{ secrets.FIREBASE_PROJECT_ID }} --key-file ~/service_account.json
           gcloud config set project ${{ secrets.FIREBASE_PROJECT_ID }}
 
