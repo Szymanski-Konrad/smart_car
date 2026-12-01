@@ -51,6 +51,19 @@ abstract class Strings {
   static const String selectDefaultDevice =
       'Wybierz domyślne urządzenie OBD II';
   static const String selectedDevice = 'Wybrane urządzenie';
+  static const String disconnectFromObd = 'Rozłącz z OBD II';
+  static const String startLiveTrip = 'Uruchom przejazd na żywo';
+  static const String connectionRequired =
+      'Najpierw połącz się z urządzeniem OBD II';
+  static const String deviceConnected = 'Urządzenie połączone';
+  static const String deviceDisconnected = 'Urządzenie niepołączone';
+  static const String connectionInProgress = 'Trwa łączenie...';
+  static String connectionFailed(String? reason) =>
+      reason == null || reason.isEmpty
+      ? 'Nie udało się połączyć z urządzeniem OBD II'
+      : 'Nie udało się połączyć: $reason';
+  static const String diagnosticCommandsRequireConnection =
+      'Połącz z OBD II, aby wysyłać komendy diagnostyczne';
   static const String selectFile = 'Wybierz plik';
   static const String engineCapacity = 'Pojemność silnika';
   static const String fuelPrice = 'Cena paliwa';

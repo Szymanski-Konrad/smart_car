@@ -11,54 +11,136 @@ class BluetoothLogView extends StatefulWidget {
 
 class _BluetoothLogViewState extends State<BluetoothLogView> {
   final ScrollController _controller = ScrollController();
+  final BluetoothDebugLogger _logger = BluetoothDebugLogger.instance;
+
+  List<BtLogEntry> _logs = const <BtLogEntry>[];
+  bool _autoScroll = true;
+  bool _scrollAfterBuild = false;
 
   @override
   void initState() {
     super.initState();
-    BluetoothDebugLogger.instance.entries.addListener(_scrollToBottom);
+    _logs = List<BtLogEntry>.from(_logger.entries.value);
+    _logger.entries.addListener(_onEntriesChanged);
+    _controller.addListener(_onScrollChanged);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _jumpToBottom(force: true),
+    );
   }
 
   @override
   void dispose() {
-    BluetoothDebugLogger.instance.entries.removeListener(_scrollToBottom);
+    _logger.entries.removeListener(_onEntriesChanged);
+    _controller.removeListener(_onScrollChanged);
     _controller.dispose();
     super.dispose();
   }
 
-  void _scrollToBottom() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_controller.hasClients) {
-        _controller.jumpTo(_controller.position.maxScrollExtent);
-      }
+  /// Synchronizuje widok z wpisami dodawanymi przez [BluetoothDebugLogger].
+  void _onEntriesChanged() {
+    if (!mounted) return;
+    final atBottom = _isAtBottom();
+    setState(() {
+      _logs = List<BtLogEntry>.from(_logger.entries.value);
+      // Nie wyrywamy widoku użytkownikowi, który przewinął w górę.
+      _autoScroll = atBottom || _logs.isEmpty;
+      _scrollAfterBuild = _autoScroll;
     });
+  }
+
+  void _onScrollChanged() {
+    if (!mounted || !_controller.hasClients) return;
+    final atBottom = _isAtBottom();
+    if (atBottom != _autoScroll) {
+      setState(() => _autoScroll = atBottom);
+    }
+  }
+
+  bool _isAtBottom() {
+    if (!_controller.hasClients) return true;
+    return _controller.position.extentAfter <= 80;
+  }
+
+  void _scheduleScroll() {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToBottom());
+  }
+
+  void _jumpToBottom({bool force = false}) {
+    if (!mounted || !_controller.hasClients) return;
+    if (!force && !_autoScroll) return;
+    _controller.jumpTo(_controller.position.maxScrollExtent);
   }
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<List<BtLogEntry>>(
-      valueListenable: BluetoothDebugLogger.instance.entries,
-      builder: (context, logs, _) {
-        if (logs.isEmpty) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text(
-                'Brak wpisów. Połącz się z urządzeniem OBD, aby zobaczyć '
-                'komunikację Bluetooth na żywo.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey),
+    if (_scrollAfterBuild) {
+      _scrollAfterBuild = false;
+      _scheduleScroll();
+    }
+
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
+          child: Row(
+            children: [
+              Icon(Icons.circle, size: 8, color: cs.primary),
+              const SizedBox(width: 6),
+              Text(
+                'NA ŻYWO',
+                style: tt.labelSmall?.copyWith(
+                  color: cs.primary,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${_logs.length} wpisów',
+                style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: _logs.isEmpty
+              ? const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text(
+                      'Brak wpisów. Połącz się z urządzeniem OBD, aby zobaczyć '
+                      'komunikację Bluetooth na żywo.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  controller: _controller,
+                  padding: const EdgeInsets.all(12),
+                  itemCount: _logs.length,
+                  itemBuilder: (context, index) => _LogRow(entry: _logs[index]),
+                ),
+        ),
+        if (!_autoScroll && _logs.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: FilledButton.icon(
+                onPressed: () {
+                  setState(() => _autoScroll = true);
+                  _jumpToBottom(force: true);
+                },
+                icon: const Icon(Icons.arrow_downward, size: 16),
+                label: const Text('Przewiń na dół'),
               ),
             ),
-          );
-        }
-
-        return ListView.builder(
-          controller: _controller,
-          padding: const EdgeInsets.all(12),
-          itemCount: logs.length,
-          itemBuilder: (context, index) => _LogRow(entry: logs[index]),
-        );
-      },
+          ),
+      ],
     );
   }
 }
@@ -168,10 +250,7 @@ class BluetoothLogControls extends StatelessWidget {
     );
   }
 
-  Future<void> _share(
-    BuildContext context,
-    BluetoothDebugLogger logger,
-  ) async {
+  Future<void> _share(BuildContext context, BluetoothDebugLogger logger) async {
     try {
       await logger.shareLogs();
     } catch (e) {
@@ -180,10 +259,7 @@ class BluetoothLogControls extends StatelessWidget {
     }
   }
 
-  Future<void> _email(
-    BuildContext context,
-    BluetoothDebugLogger logger,
-  ) async {
+  Future<void> _email(BuildContext context, BluetoothDebugLogger logger) async {
     try {
       await logger.emailLogs();
       if (context.mounted) {
@@ -197,10 +273,7 @@ class BluetoothLogControls extends StatelessWidget {
     }
   }
 
-  Future<void> _clear(
-    BuildContext context,
-    BluetoothDebugLogger logger,
-  ) async {
+  Future<void> _clear(BuildContext context, BluetoothDebugLogger logger) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(

@@ -87,9 +87,11 @@ abstract class LiveDataState with _$LiveDataState {
 
     // Bluetooth
     @Default(false) bool isRunning,
+    @Default(false) bool isObdConnected,
     @Default(true) bool isConnecting,
     @Default(false) bool isDisconnecting,
     @Default(false) bool isConnectingError,
+    String? connectionError,
     @Default(false) bool isTripEnded,
     @Default(false) bool isTripClosing,
     @Default(false) bool alreadyAskedForFueling,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:smart_car_old/services/data_logger.dart';
 
@@ -9,19 +11,44 @@ class DataLogsPage extends StatefulWidget {
   State<DataLogsPage> createState() => _DataLogsPageState();
 }
 
-class _DataLogsPageState extends State<DataLogsPage> {
+class _DataLogsPageState extends State<DataLogsPage>
+    with WidgetsBindingObserver {
   List<LogSessionInfo> _sessions = [];
   bool _isLoading = true;
+  Timer? _refreshTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Sesje mogą pojawić się w trakcie trwania przejazdu — odświeżaj widok
+    // bez przełączania na pełny spinner.
+    _refreshTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+      _loadSessions(showLoading: false);
+    });
     _loadSessions();
   }
 
-  Future<void> _loadSessions() async {
-    setState(() => _isLoading = true);
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _loadSessions(showLoading: false);
+    }
+  }
+
+  Future<void> _loadSessions({bool showLoading = true}) async {
+    if (showLoading && mounted) {
+      setState(() => _isLoading = true);
+    }
     final sessions = await DataLogger.instance.getLoggedSessions();
+    if (!mounted) return;
     setState(() {
       _sessions = sessions;
       _isLoading = false;
@@ -34,7 +61,10 @@ class _DataLogsPageState extends State<DataLogsPage> {
       appBar: AppBar(
         title: const Text('Zarejestrowane sesje'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadSessions),
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: () => _loadSessions(),
+          ),
         ],
       ),
       body: _isLoading

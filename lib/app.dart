@@ -189,20 +189,19 @@ class _AppState extends State<App> {
     if (address == null) return;
 
     _autoConnectPending = true;
-    _autoConnectTimer?.cancel();
-
-    GlobalBlocs.liveData.createConnection(
-      newAddress: address,
-      fuelPrice: settings.fuelPrice,
-      tankSize: settings.tankSize,
-      localFile: settings.selectedJson,
-      isLocalMode: false,
-    );
-
-    _autoConnectPending = false;
-
-    // Auto-connect fires once on startup and stops after the first successful
-    // connection. Subsequent connections are manual only.
+    try {
+      final connected = await GlobalBlocs.liveData.createConnection(
+        newAddress: address,
+        fuelPrice: settings.fuelPrice,
+        tankSize: settings.tankSize,
+        localFile: settings.selectedJson,
+        isLocalMode: false,
+      );
+      // Keep retrying until the native socket really reports "connected".
+      if (connected) _autoConnectTimer?.cancel();
+    } finally {
+      _autoConnectPending = false;
+    }
   }
 
   @override
@@ -384,41 +383,66 @@ class _AppState extends State<App> {
                                 children: [
                                   if (btEnabled)
                                     FilledButton(
-                                      onPressed: () {
-                                        if (isConnected) {
-                                          Navigation.instance.push(
-                                            SharedRoutes.liveData,
-                                            arguments: LiveDataPageArguments(
-                                              isLocalMode: false,
-                                            ),
-                                          );
-                                          return;
-                                        }
-                                        final settings = context
-                                            .read<SettingsCubit>()
-                                            .state
-                                            .settings;
-                                        GlobalBlocs.liveData.createConnection(
-                                          newAddress: settings.deviceAddress,
-                                          fuelPrice: settings.fuelPrice,
-                                          tankSize: settings.tankSize,
-                                          localFile: settings.selectedJson,
-                                          isLocalMode: false,
-                                        );
-                                        if (context.mounted) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                'Nawiązywanie połączenia…',
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      },
+                                      onPressed: liveState.isConnecting
+                                          ? null
+                                          : () async {
+                                              if (isConnected) {
+                                                Navigation.instance.push(
+                                                  SharedRoutes.liveData,
+                                                  arguments:
+                                                      LiveDataPageArguments(
+                                                        isLocalMode: false,
+                                                      ),
+                                                );
+                                                return;
+                                              }
+                                              final settings = context
+                                                  .read<SettingsCubit>()
+                                                  .state
+                                                  .settings;
+                                              final connected =
+                                                  await GlobalBlocs.liveData
+                                                      .createConnection(
+                                                        newAddress: settings
+                                                            .deviceAddress,
+                                                        fuelPrice:
+                                                            settings.fuelPrice,
+                                                        tankSize:
+                                                            settings.tankSize,
+                                                        localFile: settings
+                                                            .selectedJson,
+                                                        isLocalMode: false,
+                                                      );
+                                              if (!context.mounted) return;
+                                              if (connected) {
+                                                Navigation.instance.push(
+                                                  SharedRoutes.liveData,
+                                                  arguments:
+                                                      LiveDataPageArguments(
+                                                        isLocalMode: false,
+                                                      ),
+                                                );
+                                              } else {
+                                                ScaffoldMessenger.of(
+                                                  context,
+                                                ).showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      Strings.connectionFailed(
+                                                        GlobalBlocs
+                                                            .liveData
+                                                            .state
+                                                            .connectionError,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                              }
+                                            },
                                       child: Text(
-                                        isConnected
+                                        liveState.isConnecting
+                                            ? Strings.connecting
+                                            : isConnected
                                             ? 'Pokaż dane na żywo'
                                             : Strings.connectToObd,
                                       ),
@@ -813,6 +837,8 @@ class _ObdStatusCard extends StatelessWidget {
       bloc: GlobalBlocs.liveData,
       buildWhen: (p, n) =>
           p.isConnecting != n.isConnecting ||
+          p.isObdConnected != n.isObdConnected ||
+          p.connectionError != n.connectionError ||
           p.isRunning != n.isRunning ||
           p.isTripClosing != n.isTripClosing ||
           p.isConnectingError != n.isConnectingError ||
@@ -838,10 +864,10 @@ class _ObdStatusCard extends StatelessWidget {
         } else if (s.isTripClosing) {
           kind = _StatusKind.connecting;
           label = 'Zapisywanie przejazdu…';
-        } else if (s.isRunning) {
+        } else if (s.isRunning && s.isObdConnected) {
           kind = _StatusKind.connected;
           label = 'Połączono z OBD2';
-        } else if (s.isConnecting && cubit.isAlreadyConnected) {
+        } else if (s.isConnecting) {
           kind = _StatusKind.connecting;
           label = 'Łączenie z adapterem…';
         } else {
@@ -860,7 +886,7 @@ class _ObdStatusCard extends StatelessWidget {
         final address = cubit.address;
         final vin = s.vin?.isNotEmpty == true ? s.vin : null;
         final trip = s.tripRecord;
-        final showLive = s.isRunning && !s.isTripClosing;
+        final showLive = s.isRunning && s.isObdConnected && !s.isTripClosing;
 
         return Card(
           elevation: 0,

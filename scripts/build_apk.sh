@@ -7,7 +7,7 @@ set -o nounset # to exit when your script tries to use undeclared variables
 cd "$(dirname "$0")/.."
 
 # Building an APK compiles the app directly — no emulator/simulator is started.
-flutter build apk --release
+flutter build apk --debug
 
 # Open the folder containing the generated APK (macOS Finder).
 open "build/app/outputs/flutter-apk"

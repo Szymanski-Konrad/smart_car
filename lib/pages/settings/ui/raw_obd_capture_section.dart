@@ -2,6 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:smart_car_old/app/blocs/global_bloc.dart';
+import 'package:smart_car_old/app/resources/strings.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_cubit.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_state.dart';
 import 'package:smart_car_old/pages/settings/bloc/settings_cubit.dart';
 import 'package:smart_car_old/services/obd_diagnostics.dart';
 import 'package:smart_car_old/services/raw_obd_capture.dart';
@@ -93,30 +97,51 @@ class _RawObdCaptureSectionState extends State<RawObdCaptureSection> {
               color: _capturing ? Colors.red : null,
             ),
             title: const Text('Surowa komunikacja OBD-II'),
-            subtitle: Text(
-              _capturing
-                  ? 'Nagrywanie... (${RawObdCapture.instance.frameCount} ramek)'
-                  : 'Zapisuje każdą ramkę TX/RX do pliku JSONL',
+            subtitle: ValueListenableBuilder<int>(
+              valueListenable: RawObdCapture.instance.frameCountNotifier,
+              builder: (context, frameCount, _) => Text(
+                _capturing
+                    ? 'Nagrywanie... ($frameCount ramek${RawObdCapture.instance.lastFrame != null ? ', ostatnia: ${RawObdCapture.instance.lastFrame}' : ''})'
+                    : 'Zapisuje każdą ramkę TX/RX do pliku JSONL',
+              ),
             ),
             trailing: _capturing
                 ? TextButton(onPressed: _stop, child: const Text('Zakończ'))
-                : TextButton(onPressed: _start, child: const Text('Rozpocznij')),
+                : TextButton(
+                    onPressed: _start,
+                    child: const Text('Rozpocznij'),
+                  ),
           ),
           const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.fact_check_outlined),
-            title: const Text('Wyślij komendy diagnostyczne'),
-            subtitle: const Text(
-              'PID-y wspierane, VIN, DTC, dane silnika — odpowiedzi trafią do nagrania',
-            ),
-            onTap: () async {
-              try {
-                await ObdDiagnostics.instance.runSweep();
-              } catch (e) {
-                if (mounted) {
-                  setState(() => _error = 'Błąd diagnostyki: $e');
-                }
-              }
+          BlocBuilder<LiveDataCubit, LiveDataState>(
+            bloc: GlobalBlocs.liveData,
+            builder: (context, liveState) {
+              final connected = liveState.isObdConnected;
+              return ListTile(
+                leading: Icon(
+                  Icons.fact_check_outlined,
+                  color: connected
+                      ? null
+                      : Theme.of(context).colorScheme.outline,
+                ),
+                title: const Text('Wyślij komendy diagnostyczne'),
+                subtitle: Text(
+                  connected
+                      ? 'PID-y wspierane, VIN, DTC, dane silnika — odpowiedzi trafią do nagrania'
+                      : Strings.diagnosticCommandsRequireConnection,
+                ),
+                onTap: connected
+                    ? () async {
+                        try {
+                          await ObdDiagnostics.instance.runSweep();
+                        } catch (e) {
+                          if (mounted) {
+                            setState(() => _error = 'Błąd diagnostyki: $e');
+                          }
+                        }
+                      }
+                    : null,
+              );
             },
           ),
           if (last != null) ...<Widget>[

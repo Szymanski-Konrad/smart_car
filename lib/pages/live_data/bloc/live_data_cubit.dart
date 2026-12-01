@@ -78,6 +78,7 @@ class LiveDataCubit extends Cubit<LiveDataState> {
            tankSize: tankSize,
          ),
        ) {
+    BTConnection().connectionState.addListener(_onBluetoothStateChanged);
     initialize();
   }
 
@@ -177,6 +178,7 @@ class LiveDataCubit extends Cubit<LiveDataState> {
           state.copyWith(
             isConnecting: false,
             isConnectingError: false,
+            isObdConnected: true,
             isRunning: true,
           ),
         );
@@ -187,7 +189,13 @@ class LiveDataCubit extends Cubit<LiveDataState> {
       case 'tripEnded':
         unawaited(_onNativeTripEnded(event));
       case 'error':
-        emit(state.copyWith(isConnectingError: true));
+        emit(
+          state.copyWith(
+            isConnectingError: true,
+            isConnecting: false,
+            isObdConnected: false,
+          ),
+        );
       default:
         break;
     }
@@ -254,6 +262,7 @@ class LiveDataCubit extends Cubit<LiveDataState> {
       state.copyWith(
         tripRecord: record,
         isRunning: true,
+        isObdConnected: true,
         isConnecting: false,
         isConnectingError: false,
         fuelSystemStatus: fuelStatus ?? state.fuelSystemStatus,
@@ -306,6 +315,7 @@ class LiveDataCubit extends Cubit<LiveDataState> {
       emit(
         state.copyWith(
           isRunning: false,
+          isObdConnected: false,
           isTripEnded: true,
           isTripClosing: false,
           isConnecting: false,
@@ -319,37 +329,248 @@ class LiveDataCubit extends Cubit<LiveDataState> {
   KnnRegressor? ecoModel;
   KnnRegressor? smoothModel;
 
-  /// Create new connection
-  void createConnection({
+  /// Connects to the adapter and starts a live trip. Resolves only after the
+  /// native socket is connected; callers must not navigate on `false`.
+  Future<bool> createConnection({
     required String? newAddress,
     String? localFile,
     required double fuelPrice,
     required double tankSize,
     required bool isLocalMode,
   }) async {
-    if (state.isRunning) return;
+    if (state.isRunning && state.isObdConnected) return true;
+
     // While the native recorder owns the socket, just surface its data.
-    if (await ObdAutoService.isServiceRunning()) {
+    if (!isLocalMode && await ObdAutoService.isServiceRunning()) {
       address ??= ObdAutoService.lastDeviceAddress ?? newAddress;
-      emit(state.copyWith(isRunning: true, isConnecting: false));
-      return;
+      emit(
+        state.copyWith(
+          isRunning: true,
+          isObdConnected: true,
+          isConnecting: false,
+          isConnectingError: false,
+        ),
+      );
+      return true;
     }
+
     if (isLocalMode) {
+      await BTConnection().close();
+      address = null;
       _everyMinuteTimer?.cancel();
       _everySecondTimer?.cancel();
+      reset();
+      emit(
+        LiveDataState.init(
+          localFile: localFile,
+          fuelPrice: fuelPrice,
+          tankSize: tankSize,
+        ),
+      );
+      init();
+      return true;
     }
-    if (address != null) return;
-    await BTConnection().close();
-    reset();
+
+    final connected = await connectSelectedDevice(
+      newAddress: newAddress,
+      localFile: localFile,
+      fuelPrice: fuelPrice,
+      tankSize: tankSize,
+    );
+    if (!connected) return false;
+
+    return startLiveTrip(
+      localFile: localFile,
+      fuelPrice: fuelPrice,
+      tankSize: tankSize,
+    );
+  }
+
+  /// Establishes the Bluetooth connection only. Does not start logging, GPS,
+  /// timers or OBD polling — that is intentionally a separate action.
+  Future<bool> connectSelectedDevice({
+    required String? newAddress,
+    String? localFile,
+    required double fuelPrice,
+    required double tankSize,
+  }) async {
+    if (newAddress == null || newAddress.isEmpty) {
+      emit(
+        state.copyWith(
+          isConnecting: false,
+          isObdConnected: false,
+          isConnectingError: true,
+          connectionError: Strings.noSelectedDevice,
+        ),
+      );
+      return false;
+    }
+
+    if (await ObdAutoService.isServiceRunning()) {
+      address ??= ObdAutoService.lastDeviceAddress ?? newAddress;
+      emit(
+        state.copyWith(
+          isRunning: true,
+          isObdConnected: true,
+          isConnecting: false,
+          isConnectingError: false,
+          connectionError: null,
+        ),
+      );
+      return true;
+    }
+
+    if (state.isRunning && state.isObdConnected) return true;
+
+    final bt = BTConnection();
+    if (bt.isConnected && _matchesAddress(bt.connectedAddress, newAddress)) {
+      address = newAddress;
+      emit(
+        state.copyWith(
+          isObdConnected: true,
+          isConnecting: false,
+          isConnectingError: false,
+          connectionError: null,
+        ),
+      );
+      return true;
+    }
+
+    if (bt.isConnected || address != null) {
+      await bt.close();
+    }
+
     address = newAddress;
     emit(
       LiveDataState.init(
         localFile: localFile,
         fuelPrice: fuelPrice,
         tankSize: tankSize,
-      ),
+      ).copyWith(isConnecting: true),
     );
-    init();
+
+    final connected = await bt.connect(
+      address: newAddress,
+      onError: _onConnectionError,
+    );
+    if (!connected && !state.isConnectingError) {
+      _onConnectionError();
+    }
+    return connected;
+  }
+
+  /// Starts a live trip using an already confirmed connection.
+  Future<bool> startLiveTrip({
+    String? localFile,
+    required double fuelPrice,
+    required double tankSize,
+  }) async {
+    if (state.isLocalMode) return true;
+    if (state.isRunning && state.isObdConnected) return true;
+
+    if (await ObdAutoService.isServiceRunning()) {
+      emit(
+        state.copyWith(
+          isRunning: true,
+          isObdConnected: true,
+          isConnecting: false,
+          isConnectingError: false,
+          connectionError: null,
+        ),
+      );
+      return true;
+    }
+
+    final bt = BTConnection();
+    if (!bt.isConnected ||
+        address == null ||
+        !_matchesAddress(bt.connectedAddress, address)) {
+      emit(
+        state.copyWith(
+          isConnecting: false,
+          isObdConnected: false,
+          connectionError: Strings.connectionRequired,
+        ),
+      );
+      return false;
+    }
+
+    bt.setDataHandler(_onDataReceived);
+    emit(
+      LiveDataState.init(
+        localFile: localFile ?? state.localData,
+        fuelPrice: fuelPrice,
+        tankSize: tankSize,
+      ).copyWith(isConnecting: true, isObdConnected: true),
+    );
+    await init();
+    return true;
+  }
+
+  /// Closes an adapter connection that has not started a trip.
+  Future<void> disconnectSelectedDevice() async {
+    if (state.isRunning) {
+      await closeConnection();
+      return;
+    }
+    await BTConnection().close();
+    address = null;
+    if (!isClosed) {
+      emit(
+        state.copyWith(
+          isConnecting: false,
+          isObdConnected: false,
+          isConnectingError: false,
+          connectionError: null,
+        ),
+      );
+    }
+  }
+
+  void _onBluetoothStateChanged() {
+    if (isClosed) return;
+    final snapshot = BTConnection().connectionState.value;
+
+    switch (snapshot.phase) {
+      case BTConnectionPhase.connecting:
+        emit(
+          state.copyWith(
+            isConnecting: true,
+            isObdConnected: false,
+            isConnectingError: false,
+            connectionError: null,
+          ),
+        );
+      case BTConnectionPhase.connected:
+        emit(
+          state.copyWith(
+            isObdConnected: true,
+            isConnecting: false,
+            isConnectingError: false,
+            connectionError: null,
+          ),
+        );
+      case BTConnectionPhase.disconnected:
+        final wasConnected = state.isObdConnected;
+        emit(state.copyWith(isObdConnected: false, isConnecting: false));
+        if (wasConnected && !state.isTripClosing && !state.isLocalMode) {
+          _onConnectionError();
+        }
+      case BTConnectionPhase.error:
+        emit(
+          state.copyWith(
+            isObdConnected: false,
+            isConnecting: false,
+            connectionError: snapshot.message,
+          ),
+        );
+        _onConnectionError();
+    }
+  }
+
+  bool _matchesAddress(String? left, String? right) {
+    if (left == null || right == null) return false;
+    return left.toLowerCase() == right.toLowerCase();
   }
 
   // Reset variables
@@ -373,7 +594,7 @@ class LiveDataCubit extends Cubit<LiveDataState> {
     _everySecondTimer?.cancel();
   }
 
-  void closeConnection() async {
+  Future<void> closeConnection() async {
     reset();
     // Signal immediately so the home-screen button disappears at once
     emit(state.copyWith(isTripClosing: true));
@@ -390,11 +611,21 @@ class LiveDataCubit extends Cubit<LiveDataState> {
     address = null;
   }
 
-  bool get isAlreadyConnected => address != null;
+  /// True only when the native OBD socket is confirmed connected.
+  bool get isAlreadyConnected => state.isObdConnected;
 
-  /// Called when succesfully connected to OBD
+  /// Called when the Bluetooth socket is connected and OBD setup can start.
   void _onSuccessfulConnection() {
-    emit(state.copyWith(isConnecting: false, isDisconnecting: false));
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        isObdConnected: true,
+        isConnecting: true,
+        isConnectingError: false,
+        isDisconnecting: false,
+        connectionError: null,
+      ),
+    );
     BluetoothDebugLogger.instance.info(
       'Połączenie nawiązane — inicjalizacja OBD',
       source: 'OBD',
@@ -402,7 +633,7 @@ class LiveDataCubit extends Cubit<LiveDataState> {
     _connectionSideEffects.handleSuccessfulConnection(
       updateConnectionStatus: AndroidAutoService.updateCarData,
     );
-    initializeObd();
+    unawaited(initializeObd());
   }
 
   /// Called when occured some connection error
@@ -417,7 +648,13 @@ class LiveDataCubit extends Cubit<LiveDataState> {
     BluetoothDebugLogger.instance.error(
       'Utrata połączenia z OBD — kończenie przejazdu',
     );
-    emit(state.copyWith(isConnectingError: true));
+    emit(
+      state.copyWith(
+        isConnectingError: true,
+        isConnecting: false,
+        isObdConnected: false,
+      ),
+    );
     if (ConnectionLifecycle.shouldStopTripAfterConnectionError(
       isRunning: state.isRunning,
       isLocalMode: state.isLocalMode,
@@ -626,7 +863,10 @@ class LiveDataCubit extends Cubit<LiveDataState> {
               _sBarometer = event.pressure;
             },
             onError: (Object error, StackTrace stackTrace) async {
-              _insertError('Barometer unavailable: $error');
+              BluetoothDebugLogger.instance.info(
+                'Barometer unavailable (optional): $error',
+                source: 'SENSOR',
+              );
               emit(state.copyWith(isBarometerAvaliable: false, barometer: 0.0));
               await _barometerSubscription?.cancel();
               _barometerSubscription = null;
@@ -635,10 +875,16 @@ class LiveDataCubit extends Cubit<LiveDataState> {
           );
       emit(state.copyWith(isBarometerAvaliable: true));
     } on PlatformException catch (e) {
-      _insertError('Barometer unavailable: ${e.message ?? e.code}');
+      BluetoothDebugLogger.instance.info(
+        'Barometer unavailable (optional): ${e.message ?? e.code}',
+        source: 'SENSOR',
+      );
       emit(state.copyWith(isBarometerAvaliable: false, barometer: 0.0));
     } catch (e) {
-      _insertError('Barometer unavailable: $e');
+      BluetoothDebugLogger.instance.info(
+        'Barometer unavailable (optional): $e',
+        source: 'SENSOR',
+      );
       emit(state.copyWith(isBarometerAvaliable: false, barometer: 0.0));
     }
   }
@@ -709,8 +955,14 @@ class LiveDataCubit extends Cubit<LiveDataState> {
   }
 
   /// Initialize cubit
-  void init() async {
-    emit(state.copyWith(isConnectingError: false));
+  Future<void> init() async {
+    emit(
+      state.copyWith(
+        isConnecting: true,
+        isConnectingError: false,
+        connectionError: null,
+      ),
+    );
     BluetoothDebugLogger.instance.info(
       'Rozpoczynanie sesji OBD (tryb ${state.isLocalMode ? 'lokalny' : 'Bluetooth'})',
       source: 'APP',
@@ -731,12 +983,23 @@ class LiveDataCubit extends Cubit<LiveDataState> {
     );
 
     if (address != null) {
-      await BTConnection().connect(
-        address: address,
-        onData: _onDataReceived,
-        onSuccess: _onSuccessfulConnection,
-        onError: _onConnectionError,
-      );
+      final bt = BTConnection();
+      if (bt.isConnected && _matchesAddress(bt.connectedAddress, address)) {
+        // The connection was established by connectSelectedDevice() — only
+        // attach the live-session data handler and finish the setup here.
+        bt.setDataHandler(_onDataReceived);
+        _onSuccessfulConnection();
+      } else {
+        final connected = await bt.connect(
+          address: address,
+          onData: _onDataReceived,
+          onSuccess: _onSuccessfulConnection,
+          onError: _onConnectionError,
+        );
+        if (!connected && !state.isConnectingError && !isClosed) {
+          _onConnectionError();
+        }
+      }
     } else {
       if (_everySecondTimer?.isActive != true) {
         _runTest();
@@ -758,16 +1021,22 @@ class LiveDataCubit extends Cubit<LiveDataState> {
     }
   }
 
-  /// Send command for preparing obd
-  Future<void> _sendInitializeCommands() async {
+  /// Send command for preparing obd. Resolves false on the first failed send
+  /// so initialization never continues over a dead socket.
+  Future<bool> _sendInitializeCommands() async {
     for (final comm in initializeCommands) {
-      BTConnection().sendCommand(comm, onError: _insertError);
+      final sent = await BTConnection().sendCommand(
+        comm,
+        onError: _insertError,
+      );
+      if (!sent) return false;
       if (comm == 'AT Z') {
         await Future.delayed(const Duration(milliseconds: 1000));
       } else {
         await Future.delayed(const Duration(milliseconds: 200));
       }
     }
+    return true;
   }
 
   Future<void> initializeObd() async {
@@ -777,12 +1046,23 @@ class LiveDataCubit extends Cubit<LiveDataState> {
         localFile: state.localData,
         fuelPrice: state.fuelPrice,
         tankSize: state.tripRecord.tankSize,
-      ),
+      ).copyWith(isObdConnected: state.isObdConnected, isConnecting: true),
     );
-    await _sendInitializeCommands();
+    if (!await _sendInitializeCommands()) {
+      _onConnectionError();
+      return;
+    }
     commands.add(BatteryVoltageCommand());
     commands.add(VinCommand());
-    emit(state.copyWith(isRunning: true));
+    emit(
+      state.copyWith(
+        isRunning: true,
+        isConnecting: false,
+        isObdConnected: true,
+        isConnectingError: false,
+        connectionError: null,
+      ),
+    );
     _startSecondTimer();
     _startScoreTimer();
 
@@ -1179,7 +1459,14 @@ class LiveDataCubit extends Cubit<LiveDataState> {
     }
 
     // Reset active-trip flags so the home screen shows "Nie połączono"
-    emit(state.copyWith(isTripClosing: false, isRunning: false));
+    emit(
+      state.copyWith(
+        isTripClosing: false,
+        isRunning: false,
+        isObdConnected: false,
+        connectionError: null,
+      ),
+    );
   }
 
   /// Wait x seconds before closing with showing info to user
@@ -1744,6 +2031,7 @@ class LiveDataCubit extends Cubit<LiveDataState> {
       TripStorage.instance.cancelRecording();
     }
 
+    BTConnection().connectionState.removeListener(_onBluetoothStateChanged);
     await BTConnection().close();
     await locationSub?.cancel();
     await _accSubscription?.cancel();

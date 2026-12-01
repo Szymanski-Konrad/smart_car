@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -26,9 +27,16 @@ class RawObdCapture {
   String? _activePath;
   int _frameCount = 0;
 
+  /// Liczba ramek widoczna na żywo w panelu diagnostycznym.
+  final ValueNotifier<int> frameCountNotifier = ValueNotifier<int>(0);
+
+  /// Ostatnia ramka TX/RX (most recent raw data), aktualizowana na żywo.
+  final ValueNotifier<String?> lastFrameNotifier = ValueNotifier<String?>(null);
+
   bool get isCapturing => _sink != null;
   String? get activePath => _activePath;
   int get frameCount => _frameCount;
+  String? get lastFrame => lastFrameNotifier.value;
 
   Future<String> startCapture({
     String? vin,
@@ -41,11 +49,15 @@ class RawObdCapture {
     final Directory folder = Directory('${documents.path}/$folderName');
     await folder.create(recursive: true);
 
-    final String stamp = DateTime.now().toUtc().toIso8601String().replaceAll(':', '-');
+    final String stamp = DateTime.now().toUtc().toIso8601String().replaceAll(
+      ':',
+      '-',
+    );
     final File file = File('${folder.path}/raw_$stamp.jsonl');
     _sink = file.openWrite(mode: FileMode.append);
     _activePath = file.path;
     _frameCount = 0;
+    frameCountNotifier.value = 0;
 
     _writeLine(<String, dynamic>{
       'type': _metaType,
@@ -74,6 +86,8 @@ class RawObdCapture {
       'raw': raw,
     });
     _frameCount++;
+    frameCountNotifier.value = _frameCount;
+    lastFrameNotifier.value = raw;
   }
 
   void _writeLine(Map<String, dynamic> value) {
@@ -93,12 +107,13 @@ class RawObdCapture {
     final Directory documents = await getApplicationDocumentsDirectory();
     final Directory folder = Directory('${documents.path}/$folderName');
     if (!await folder.exists()) return <File>[];
-    final List<File> files = folder
-        .listSync()
-        .whereType<File>()
-        .where((File file) => file.path.endsWith('.jsonl'))
-        .toList()
-      ..sort((File a, File b) => b.path.compareTo(a.path));
+    final List<File> files =
+        folder
+            .listSync()
+            .whereType<File>()
+            .where((File file) => file.path.endsWith('.jsonl'))
+            .toList()
+          ..sort((File a, File b) => b.path.compareTo(a.path));
     return files;
   }
 
@@ -126,8 +141,9 @@ class RawObdCapture {
     final Directory documents = await getApplicationDocumentsDirectory();
     final Directory folder = Directory('${documents.path}/$folderName/shared');
     await folder.create(recursive: true);
-    final File target =
-        File('${folder.path}/${source.uri.pathSegments.last.replaceFirst('.jsonl', '_redacted.jsonl')}');
+    final File target = File(
+      '${folder.path}/${source.uri.pathSegments.last.replaceFirst('.jsonl', '_redacted.jsonl')}',
+    );
 
     final IOSink sink = target.openWrite();
     for (final String line in lines) {

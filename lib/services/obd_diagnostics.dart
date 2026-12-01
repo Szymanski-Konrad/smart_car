@@ -13,13 +13,27 @@ class ObdDiagnostics {
   /// Odstęp między komendami — ELM327 musi zdążyć odpowiedzieć (`>`).
   static const Duration commandDelay = Duration(milliseconds: 400);
 
+  /// Wysyła komendy tylko wtedy, gdy gniazdo Bluetooth jest faktycznie
+  /// połączone. Pierwszy błąd wysyłki przerywa zestaw, aby nie zaśmiecać logów.
   Future<void> runSweep() async {
+    final bt = BTConnection();
+    if (!bt.isConnected) {
+      throw StateError('Brak połączenia z urządzeniem OBD II');
+    }
+
     for (final DiagnosticCommand command in DiagnosticCommands.all) {
-      BTConnection().sendCommand(command.command);
+      final sent = await bt.sendCommand(command.command);
+      if (!sent) {
+        throw StateError('Nie udało się wysłać komendy ${command.command}');
+      }
       await Future<void>.delayed(commandDelay);
     }
+
     // Przywróć domyślny nagłówek broadcast (po ATSH 7E0 z komend UDS).
-    BTConnection().sendCommand('ATSH 7DF');
+    final restored = await bt.sendCommand('ATSH 7DF');
+    if (!restored) {
+      throw StateError('Nie udało się przywrócić nagłówka ATSH 7DF');
+    }
     await Future<void>.delayed(commandDelay);
   }
 }

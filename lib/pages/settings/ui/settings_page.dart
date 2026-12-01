@@ -8,6 +8,8 @@ import 'package:smart_car_old/app/navigation/routes.dart';
 import 'package:smart_car_old/app/resources/constants.dart';
 import 'package:smart_car_old/app/resources/strings.dart';
 import 'package:smart_car_old/models/settings.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_cubit.dart';
+import 'package:smart_car_old/pages/live_data/bloc/live_data_state.dart';
 import 'package:smart_car_old/pages/live_data/ui/live_data_page.dart';
 import 'package:smart_car_old/pages/settings/bloc/settings_cubit.dart';
 import 'package:smart_car_old/pages/settings/bloc/settings_state.dart';
@@ -74,10 +76,7 @@ class _SettingsBody extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
               child: BluetoothLogControls(),
             ),
-            const SizedBox(
-              height: 400,
-              child: BluetoothLogView(),
-            ),
+            const SizedBox(height: 400, child: BluetoothLogView()),
             const SizedBox(height: 8),
           ],
         ),
@@ -236,34 +235,158 @@ class _DeviceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final hasDevice = state.settings.deviceAddress != null;
+    final settings = state.settings;
+    final hasDevice = settings.deviceAddress != null;
 
-    return ListTile(
-      leading: Icon(
-        Icons.bluetooth,
-        color: hasDevice ? cs.primary : cs.onSurfaceVariant,
-      ),
-      title: Text(
-        state.settings.deviceDescription,
-        style: tt.bodyMedium?.copyWith(
-          color: hasDevice ? cs.onSurface : cs.onSurfaceVariant,
-        ),
-      ),
-      subtitle: Text(Strings.selectedDevice, style: tt.bodySmall),
-      trailing: FilledButton.tonal(
-        onPressed: () async {
-          final BluetoothDevice device = await Navigation.instance.push(
-            SharedRoutes.selectBoundedDevice,
+    return BlocBuilder<LiveDataCubit, LiveDataState>(
+      bloc: GlobalBlocs.liveData,
+      builder: (context, liveState) {
+        final connected = liveState.isObdConnected;
+        final connecting = liveState.isConnecting;
+        final busy = connecting || liveState.isTripClosing;
+        final canChangeDevice = !connected && !busy;
+        final statusText = !hasDevice
+            ? Strings.noSelectedDevice
+            : connected
+            ? Strings.deviceConnected
+            : connecting
+            ? Strings.connectionInProgress
+            : liveState.isConnectingError
+            ? Strings.connectionFailed(liveState.connectionError)
+            : Strings.deviceDisconnected;
+        final statusColor = connected
+            ? const Color(0xFF34C759)
+            : connecting
+            ? const Color(0xFFFF9F0A)
+            : liveState.isConnectingError
+            ? cs.error
+            : cs.onSurfaceVariant;
+        final statusIcon = connected
+            ? Icons.bluetooth_connected
+            : liveState.isConnectingError
+            ? Icons.bluetooth_disabled
+            : Icons.bluetooth;
+
+        Future<void> connect() async {
+          final success = await GlobalBlocs.liveData.connectSelectedDevice(
+            newAddress: settings.deviceAddress,
+            localFile: settings.selectedJson,
+            fuelPrice: settings.fuelPrice,
+            tankSize: settings.tankSize,
           );
-          cubit.updateDevice(device);
-        },
-        style: FilledButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          minimumSize: Size.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-        child: const Text('Zmień'),
-      ),
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                success
+                    ? Strings.deviceConnected
+                    : Strings.connectionFailed(
+                        GlobalBlocs.liveData.state.connectionError,
+                      ),
+              ),
+            ),
+          );
+        }
+
+        Future<void> startTrip() async {
+          final success = await GlobalBlocs.liveData.startLiveTrip(
+            localFile: settings.selectedJson,
+            fuelPrice: settings.fuelPrice,
+            tankSize: settings.tankSize,
+          );
+          if (!success || !context.mounted) return;
+          Navigation.instance.push(
+            SharedRoutes.liveData,
+            arguments: LiveDataPageArguments(isLocalMode: false),
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              leading: Icon(
+                statusIcon,
+                color: hasDevice ? statusColor : cs.onSurfaceVariant,
+              ),
+              title: Text(
+                settings.deviceDescription,
+                style: tt.bodyMedium?.copyWith(
+                  color: hasDevice ? cs.onSurface : cs.onSurfaceVariant,
+                ),
+              ),
+              subtitle: Text(
+                '${Strings.selectedDevice} · $statusText',
+                style: tt.bodySmall?.copyWith(color: statusColor),
+              ),
+              trailing: FilledButton.tonal(
+                onPressed: canChangeDevice
+                    ? () async {
+                        final BluetoothDevice device = await Navigation.instance
+                            .push(SharedRoutes.selectBoundedDevice);
+                        cubit.updateDevice(device);
+                      }
+                    : null,
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: const Text('Zmień'),
+              ),
+            ),
+            if (hasDevice) ...[
+              const Divider(height: 1, indent: 16),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: connecting ? null : connect,
+                      icon: const Icon(Icons.bluetooth_searching, size: 18),
+                      label: Text(
+                        connected ? 'Połącz ponownie' : Strings.connectToObd,
+                      ),
+                    ),
+                    if (connected)
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            GlobalBlocs.liveData.disconnectSelectedDevice(),
+                        icon: const Icon(Icons.link_off, size: 18),
+                        label: const Text(Strings.disconnectFromObd),
+                      ),
+                    FilledButton.tonal(
+                      onPressed: connected && !busy ? startTrip : null,
+                      child: const Text(Strings.startLiveTrip),
+                    ),
+                  ],
+                ),
+              ),
+              if (!connected && !connecting)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Text(
+                    Strings.connectionRequired,
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                ),
+              if (connected)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Text(
+                    'Rozłącz urządzenie, aby wybrać inne.',
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                ),
+            ],
+          ],
+        );
+      },
     );
   }
 }

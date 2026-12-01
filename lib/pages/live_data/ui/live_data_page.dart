@@ -38,85 +38,114 @@ class LiveDataPage extends StatelessWidget
         buildWhen: (p, n) =>
             p.isConnectingError != n.isConnectingError ||
             p.isConnecting != n.isConnecting ||
+            p.isObdConnected != n.isObdConnected ||
+            p.connectionError != n.connectionError ||
             p.isLocalMode != n.isLocalMode ||
             p.isRunning != n.isRunning ||
             p.isTripClosing != n.isTripClosing ||
             p.localTripProgress != n.localTripProgress ||
             p.supportedPids.length != n.supportedPids.length,
         builder: (context, state) {
-          return state.isConnectingError
-              ? Scaffold(
-                  appBar: AppBar(),
-                  body: const Center(child: Text(Strings.cannotConnect)),
-                )
-              : Scaffold(
-                  appBar: AppBar(
-                    title: Text(
-                      state.isLocalMode
-                          ? Strings.progress(state.localTripProgress)
-                          : state.isConnecting
-                          ? Strings.connecting
-                          : Strings.connected,
-                    ),
-                    actions: [
-                      IconButton(
-                        onPressed: GlobalBlocs.liveData.closeConnection,
-                        icon: const Icon(Icons.save_alt),
+          if (state.isConnectingError) {
+            return Scaffold(
+              appBar: AppBar(),
+              body: const Center(child: Text(Strings.cannotConnect)),
+            );
+          }
+
+          // Never present live data before the native socket is confirmed.
+          final awaitingConnection = !isLocalMode && !state.isObdConnected;
+          if (awaitingConnection) {
+            return Scaffold(
+              appBar: AppBar(title: const Text(Strings.connecting)),
+              body: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(),
+                      const SizedBox(height: 16),
+                      Text(
+                        state.isConnecting
+                            ? Strings.connecting
+                            : Strings.connectionRequired,
+                        textAlign: TextAlign.center,
                       ),
-                      if (state.supportedPids.isNotEmpty)
-                        IconButton(
-                          onPressed: () => showSupportedCommandsDialog(
-                            context,
-                            state.supportedPids,
-                            GlobalBlocs.liveData,
-                            state,
-                          ),
-                          icon: const Icon(Icons.list),
-                        ),
+                      const SizedBox(height: 16),
+                      FilledButton.tonal(
+                        onPressed: GlobalBlocs.liveData.closeConnection,
+                        child: const Text('Zakończ'),
+                      ),
                     ],
                   ),
+                ),
+              ),
+            );
+          }
 
-                  body: SafeArea(
-                    child: DefaultTabController(
-                      length: 4,
-                      child: Column(
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(
+                state.isLocalMode
+                    ? Strings.progress(state.localTripProgress)
+                    : state.isConnecting
+                    ? Strings.connecting
+                    : Strings.connected,
+              ),
+              actions: [
+                IconButton(
+                  onPressed: GlobalBlocs.liveData.closeConnection,
+                  icon: const Icon(Icons.save_alt),
+                ),
+                if (state.supportedPids.isNotEmpty)
+                  IconButton(
+                    onPressed: () => showSupportedCommandsDialog(
+                      context,
+                      state.supportedPids,
+                      GlobalBlocs.liveData,
+                      state,
+                    ),
+                    icon: const Icon(Icons.list),
+                  ),
+              ],
+            ),
+
+            body: SafeArea(
+              child: DefaultTabController(
+                length: 4,
+                child: Column(
+                  children: [
+                    const TabBar(
+                      isScrollable: false,
+                      tabs: [
+                        Tab(
+                          icon: Icon(Icons.dashboard, size: 22),
+                          text: 'Podsumowanie',
+                        ),
+                        Tab(
+                          icon: Icon(Icons.show_chart, size: 22),
+                          text: 'Wykresy',
+                        ),
+                        Tab(icon: Icon(Icons.list, size: 22), text: 'PIDs'),
+                        Tab(icon: Icon(Icons.terminal, size: 22), text: 'Logi'),
+                      ],
+                    ),
+                    Expanded(
+                      child: TabBarView(
                         children: [
-                          const TabBar(
-                            isScrollable: false,
-                            tabs: [
-                              Tab(
-                                icon: Icon(Icons.dashboard, size: 22),
-                                text: 'Podsumowanie',
-                              ),
-                              Tab(
-                                icon: Icon(Icons.show_chart, size: 22),
-                                text: 'Wykresy',
-                              ),
-                              Tab(
-                                icon: Icon(Icons.list, size: 22),
-                                text: 'PIDs',
-                              ),
-                              Tab(
-                                icon: Icon(Icons.terminal, size: 22),
-                                text: 'Logi',
-                              ),
-                            ],
-                          ),
-                          Expanded(
-                            child: TabBarView(
-                              children: [
-                                const LiveTripPreviewTab(),
-                                const ChartsTab(),
-                                const AllPidsTab(),
-                                const BluetoothLogsTab(),
-                              ],
-                            ),
-                          ),
+                          const LiveTripPreviewTab(),
+                          const ChartsTab(),
+                          const AllPidsTab(),
+                          const BluetoothLogsTab(),
                         ],
                       ),
                     ),
-                  ),
-                );
+                  ],
+                ),
+              ),
+            ),
+          );
         },
       ),
     );
@@ -136,7 +165,10 @@ class LiveDataPage extends StatelessWidget
             return AlertDialog(
               actions: [
                 ElevatedButton(
-                  onPressed: () => cubit.listenAllPids(pids),
+                  onPressed:
+                      cubit.state.isObdConnected || cubit.state.isLocalMode
+                      ? () => cubit.listenAllPids(pids)
+                      : null,
                   child: const Text('Send'),
                 ),
               ],
