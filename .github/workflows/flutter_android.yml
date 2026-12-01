@@ -74,7 +74,9 @@ jobs:
       - name: Authenticate with Firebase using Service Account
         # Aktywuj Service Account z sekretu GitHub
         run: |
-          echo "${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}" > ~/service_account.json
+          cat > ~/service_account.json << 'EOF'
+          ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}
+          EOF
           gcloud auth activate-service-account --project=${{ secrets.FIREBASE_PROJECT_ID }} --key-file ~/service_account.json
           gcloud config set project ${{ secrets.FIREBASE_PROJECT_ID }}
 
