@@ -102,6 +102,7 @@ dev_dependencies:
   build_runner: ^2.17.1
   json_serializable: ^6.15.2
   drift_dev: ^2.35.3
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -110,3 +111,18 @@ flutter:
     - assets/json/
     - assets/csv/
     - assets/models/
+
+# App icon masters live in assets/brand/ (see scripts/render_app_icon.dart).
+# Regenerate all platform icons with: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true # keeps @mipmap/ic_launcher referenced by AndroidManifest.xml
+  ios: true
+  web:
+    generate: true
+    image_path: "assets/brand/app_icon.png"
+    background_color: "#0E1117"
+    theme_color: "#0E1117"
+  image_path: "assets/brand/app_icon.png"
+  adaptive_icon_background: "#0E1117"
+  adaptive_icon_foreground: "assets/brand/app_icon_foreground.png"
+  remove_alpha_ios: true
