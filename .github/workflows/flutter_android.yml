@@ -89,17 +89,13 @@ jobs:
         run: flutter build apk --release --target-platform android-arm64 --android-skip-build-dependency-validation
 
       - name: Upload to Firebase App Distribution
-        # Używamy Application Default Credentials (ADC) z Service Account
-        # Firebase CLI automatycznie znajdzie klucz w zmiennej GOOGLE_APPLICATION_CREDENTIALS
+        # Wrzucanie aplikacji do Firebase App Distribution
         run: |
-          # Ustaw ścieżkę do klucza Service Account
           export GOOGLE_APPLICATION_CREDENTIALS="$HOME/service_account.json"
-          
-          firebase AppDistribution:distribute build/app.apk \
-            --app "${FIREBASE_APP_ID}" \
-            --testers "${TESTER_GROUPS}" \
-            --release-notes "Automatyczny build nr ${{ steps.get_version.outputs.build_number }}" \
-            --groups "${TESTER_GROUPS}"
+          firebase appdistribution:distribute build/app.apk \
+            --app "${{ secrets.FIREBASE_APP_ID }}" \
+            --groups "${{ secrets.FIREBASE_TESTER_GROUPS }}" \
+            --release-notes "Automatyczny build nr ${{ steps.get_version.outputs.build_number }}"
 
       - name: Print build info
         run: |
