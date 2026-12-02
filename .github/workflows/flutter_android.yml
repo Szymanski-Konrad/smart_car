@@ -67,6 +67,9 @@ jobs:
           git add pubspec.yaml
           git commit -m "chore: bump build number to ${NEW}" || echo "No changes to commit"
 
+      - name: Run build runner
+        # Generuj pliki z build_runner (freezed, json_serializable itp.)
+        run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Accept Android licenses
         run: chmod +x $ANDROID_SDK_ROOT/licenses/* 2>/dev/null || true
