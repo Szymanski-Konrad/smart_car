@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_mailer/flutter_mailer.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// Poziom wpisu w logu komunikacji Bluetooth / OBD.
 enum BtLogLevel {
@@ -125,10 +126,25 @@ class BluetoothDebugLogger {
 
   void dataReceived(String data) => log(BtLogLevel.received, data);
 
-  void error(String message) => log(BtLogLevel.error, message, source: 'OBD');
+  void error(String message) {
+    log(BtLogLevel.error, message, source: 'OBD');
+    _captureToSentry(message, source: 'OBD');
+  }
 
   void info(String message, {String source = 'BT'}) =>
       log(BtLogLevel.info, message, source: source);
+
+  /// Capture error message to Sentry.
+  Future<void> _captureToSentry(String message, {String source = 'BT'}) async {
+    try {
+      await Sentry.captureMessage(
+        'Bluetooth Debug Logger: $message',
+        level: SentryLevel.error,
+      );
+    } catch (_) {
+      // Silently fail — Sentry capture should never break the logger.
+    }
+  }
 
   /// Wymuś zapis oczekujących wpisów do pliku.
   Future<void> flush() async {
