@@ -1,4 +1,4 @@
-package com.smart.smart_car_old
+package com.smart.smart_car
 
 import android.Manifest
 import android.app.PendingIntent
@@ -12,11 +12,11 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
-import com.smart.smart_car_old.BluetoothAutoStartReceiver
-import com.smart.smart_car_old.auto.CarDataRepository
-import com.smart.smart_car_old.auto.DrivingDetectionReceiver
-import com.smart.smart_car_old.auto.ObdAutoService
-import com.smart.smart_car_old.auto.ObdSnapshotBus
+import com.smart.smart_car.BluetoothAutoStartReceiver
+import com.smart.smart_car.auto.CarDataRepository
+import com.smart.smart_car.auto.DrivingDetectionReceiver
+import com.smart.smart_car.auto.ObdAutoService
+import com.smart.smart_car.auto.ObdSnapshotBus
 import com.google.android.gms.location.ActivityRecognition
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine

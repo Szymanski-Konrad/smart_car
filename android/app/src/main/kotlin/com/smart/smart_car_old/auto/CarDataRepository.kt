@@ -1,4 +1,4 @@
-package com.smart.smart_car_old.auto
+package com.smart.smart_car.auto
 
 import java.util.concurrent.CopyOnWriteArraySet
 

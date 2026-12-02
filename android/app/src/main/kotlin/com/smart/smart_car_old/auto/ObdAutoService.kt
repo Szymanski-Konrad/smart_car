@@ -1,4 +1,4 @@
-package com.smart.smart_car_old.auto
+package com.smart.smart_car.auto
 
 import android.Manifest
 import android.app.Notification

@@ -1,9 +1,9 @@
-package com.smart.smart_car_old.auto
+package com.smart.smart_car.auto
 
 import androidx.car.app.CarAppService
 import androidx.car.app.Session
 import androidx.car.app.validation.HostValidator
-import com.smart.smart_car_old.R
+import com.smart.smart_car.R
 
 /**
  * Entry point for Android Auto.  Declared in AndroidManifest.xml.

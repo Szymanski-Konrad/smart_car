@@ -1,4 +1,4 @@
-package com.smart.smart_car_old
+package com.smart.smart_car
 
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
@@ -7,7 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
-import com.smart.smart_car_old.auto.ObdAutoService
+import com.smart.smart_car.auto.ObdAutoService
 import org.json.JSONException
 import org.json.JSONObject
 

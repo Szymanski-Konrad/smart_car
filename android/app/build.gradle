@@ -13,7 +13,7 @@ if (hasKeystore) {
 }
 
 android {
-    namespace 'com.smart.smart_car_old'
+    namespace 'com.smart.smart_car'
     // permission_handler_android 14.1.1 uses API 37 (Android 17 / Cinnamon Bun)
     // symbols, so the app must compile against SDK 37.
     compileSdk 37
@@ -33,7 +33,7 @@ android {
     }
 
     defaultConfig {
-        applicationId 'com.smart.smart_car_old'
+        applicationId 'com.smart.smart_car'
         // Explicit baseline for reproducible builds and Android Auto support.
         minSdkVersion flutter.minSdkVersion
         targetSdk flutter.targetSdkVersion

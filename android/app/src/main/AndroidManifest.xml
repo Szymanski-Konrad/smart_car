@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.smart.smart_car_old">
+    package="com.smart.smart_car">
 
     <uses-permission android:name="android.permission.INTERNET"/>
 
