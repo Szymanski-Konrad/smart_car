@@ -86,13 +86,17 @@ jobs:
 
       - name: Build APK
         # Budujemy APK w trybie release
-        run: flutter build apk --release --target-platform android-arm64 --android-skip-build-dependency-validation
+        # Flutter zapisuje APK do build/app/outputs/flutter-apk/app-release.apk
+        run: |
+          flutter build apk --release --target-platform android-arm64 --android-skip-build-dependency-validation
+          # Znajdź wygenerowany plik APK
+          ls -la build/app/outputs/flutter-apk/
 
       - name: Upload to Firebase App Distribution
         # Wrzucanie aplikacji do Firebase App Distribution
         run: |
           export GOOGLE_APPLICATION_CREDENTIALS="$HOME/service_account.json"
-          firebase appdistribution:distribute build/app.apk \
+          firebase appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk \
             --app "${{ secrets.FIREBASE_APP_ID }}" \
             --groups "${{ secrets.FIREBASE_TESTER_GROUPS }}" \
             --release-notes "Automatyczny build nr ${{ steps.get_version.outputs.build_number }}"
