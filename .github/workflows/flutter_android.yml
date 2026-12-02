@@ -39,6 +39,19 @@ jobs:
       - name: Install Firebase CLI
         run: npm install -g firebase-tools
 
+      - name: Set up Android signing keystore
+        # Dekoduj keystore z sekretu GitHub i utwórz plik properties
+        # Klucz musi być zakodowany base64 przed dodaniem do sekretów
+        run: |
+          mkdir -p ~/.gradle
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > ~/.gradle/keystore.jks
+          cat > /tmp/key.properties << EOF
+          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+          storeFile=file:///root/.gradle/keystore.jks
+          EOF
+
       - name: Get current version from pubspec.yaml
         id: get_version
         run: |
@@ -63,12 +76,14 @@ jobs:
           # Extract the version name (before the +)
           VERSION_NAME=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f1)
           # Update pubspec.yaml
-          sed -i "s/^version: .*$/version: ${VERSION_NAME}+${NEW}/" pubspec.yaml
+          sed -i '' "s/^version: .*$/version: ${VERSION_NAME}+${NEW}/" pubspec.yaml
           echo "New version: ${VERSION_NAME}+${NEW}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add pubspec.yaml
           git commit -m "chore: bump build number to ${NEW}" || echo "No changes to commit"
+          # Push the version bump to remote so next workflow run sees the updated version
+          git push
 
       - name: Run build runner
         # Generuj pliki z build_runner (freezed, json_serializable itp.)
