@@ -14,12 +14,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    # Service Account credentials are passed as a GitHub secret FIREBASE_SERVICE_ACCOUNT_KEY
-    # The secret should contain the JSON key file from Firebase Console > Project Settings > Service Accounts
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -40,85 +39,49 @@ jobs:
         run: npm install -g firebase-tools
 
       - name: Set up Android signing keystore
-        # Dekoduj keystore z sekretu GitHub i utwórz plik properties
-        # Klucz musi być zakodowany base64 przed dodaniem do sekretów
         run: |
-          mkdir -p ~/.gradle
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > ~/.gradle/keystore.jks
+          mkdir -p "$HOME/.gradle"
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$HOME/.gradle/keystore.jks"
           cat > android/key.properties << EOF
           storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
           keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
-          storeFile=/root/.gradle/keystore.jks
+          storeFile=$HOME/.gradle/keystore.jks
           EOF
 
-      - name: Get current version from pubspec.yaml
-        id: get_version
+      - name: Resolve version name and build number
+        id: version
         run: |
-          # Extract the build number (after the +)
-          VERSION=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f2)
-          echo "Current build number: $VERSION"
-          # Set a default if empty
-          if [ -z "$VERSION" ]; then
-            VERSION=0
-          fi
-          echo "build_number=$VERSION" >> $GITHUB_OUTPUT
-
-      - name: Increment build number
-        run: |
-          # Read current build number
-          CURRENT=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f2)
-          if [ -z "$CURRENT" ]; then
-            CURRENT=0
-          fi
-          # Increment by 1
-          NEW=$((CURRENT + 1))
-          # Extract the version name (before the +) and write new version using awk
-          VERSION_NAME=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f1)
-          # Construct new version string with + separator
-          NEW_VERSION="${VERSION_NAME}+${NEW}"
-          # Write new version using awk (replaces only the version line, preserves rest of file)
-          awk -v newversion="$NEW_VERSION" '/^version:/{print "version: " newversion; next} {print}' pubspec.yaml > pubspec.yaml.tmp
-          mv pubspec.yaml.tmp pubspec.yaml
-          echo "New version: $NEW_VERSION"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add pubspec.yaml
-          git commit -m "chore: bump build number to ${NEW}" || echo "No changes to commit"
-          # Push the version bump to remote so next workflow run sees the updated version
-          git push
+          VERSION_NAME=$(grep -m1 '^version:' pubspec.yaml | sed 's/version:[[:space:]]*//' | cut -d'+' -f1)
+          BUILD_NUMBER="${{ github.run_number }}"
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${BUILD_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "Resolved version: ${VERSION_NAME}+${BUILD_NUMBER}"
 
       - name: Run build runner
-        # Generuj pliki z build_runner (freezed, json_serializable itp.)
         run: dart run build_runner build --delete-conflicting-outputs
 
-      - name: Accept Android licenses
-        run: chmod +x $ANDROID_SDK_ROOT/licenses/* 2>/dev/null || true
-
-      - name: Authenticate with Firebase using Service Account
-        # Aktywuj Service Account z sekretu GitHub (klucz zakodowany base64)
-        run: |
-          echo "${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}" | base64 -d > ~/service_account.json
-          gcloud auth activate-service-account --project=${{ secrets.FIREBASE_PROJECT_ID }} --key-file ~/service_account.json
-          gcloud config set project ${{ secrets.FIREBASE_PROJECT_ID }}
-
       - name: Build APK
-        # Budujemy APK w trybie release
-        # Flutter zapisuje APK do build/app/outputs/flutter-apk/app-release.apk
         run: |
-          flutter build apk --release --target-platform android-arm64 --android-skip-build-dependency-validation
-          # Znajdź wygenerowany plik APK
+          flutter build apk --release \
+            --target-platform android-arm64 \
+            --build-name "${{ steps.version.outputs.version_name }}" \
+            --build-number "${{ steps.version.outputs.build_number }}"
           ls -la build/app/outputs/flutter-apk/
 
       - name: Upload to Firebase App Distribution
-        # Wrzucanie aplikacji do Firebase App Distribution
+        if: github.event_name == 'push'
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: /tmp/service_account.json
         run: |
-          export GOOGLE_APPLICATION_CREDENTIALS="$HOME/service_account.json"
+          echo "${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}" | base64 -d > /tmp/service_account.json
           firebase appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk \
             --app "${{ secrets.FIREBASE_APP_ID }}" \
             --groups "${{ secrets.FIREBASE_TESTER_GROUPS }}" \
-            --release-notes "Automatyczny build nr ${{ steps.get_version.outputs.build_number }}"
+            --release-notes "Automatyczny build nr ${{ steps.version.outputs.build_number }} (${{ steps.version.outputs.version_name }}+${{ steps.version.outputs.build_number }})"
 
       - name: Print build info
         run: |
-          echo "Wersja aplikacji: $(grep '^version:' pubspec.yaml | sed 's/version: //')"
-          echo "Numer builda: $(grep '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f2)"
+          echo "Wersja aplikacji: ${{ steps.version.outputs.version_name }}+${{ steps.version.outputs.build_number }}"
+          echo "Numer builda: ${{ steps.version.outputs.build_number }}"
+          git status --short
