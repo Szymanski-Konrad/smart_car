@@ -45,11 +45,11 @@ jobs:
         run: |
           mkdir -p ~/.gradle
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > ~/.gradle/keystore.jks
-          cat > /tmp/key.properties << EOF
+          cat > android/key.properties << EOF
           storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
           keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
-          storeFile=file:///root/.gradle/keystore.jks
+          storeFile=/root/.gradle/keystore.jks
           EOF
 
       - name: Get current version from pubspec.yaml
