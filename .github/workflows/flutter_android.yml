@@ -73,12 +73,14 @@ jobs:
           fi
           # Increment by 1
           NEW=$((CURRENT + 1))
-          # Extract the version name (before the +)
+          # Extract the version name (before the +) and write new version using awk
           VERSION_NAME=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f1)
-          # Update pubspec.yaml
-          sed -i '' "s/^version: .*$/version: ${VERSION_NAME}+${NEW}/" pubspec.yaml
-          echo "New version: ${VERSION_NAME}+${NEW}"
-          git config user.name "github-actions[bot]"
+          # Construct new version string with + separator
+          NEW_VERSION="${VERSION_NAME}+${NEW}"
+          # Write new version using awk (replaces only the version line, preserves rest of file)
+          awk -v newversion="$NEW_VERSION" '/^version:/{print "version: " newversion; next} {print}' pubspec.yaml > pubspec.yaml.tmp
+          mv pubspec.yaml.tmp pubspec.yaml
+          echo "New version: $NEW_VERSION"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add pubspec.yaml
           git commit -m "chore: bump build number to ${NEW}" || echo "No changes to commit"
